@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算机图形学 · 零基础期末冲刺总站 (2027)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">CG</div>
+        <div>
+          <div class="brand-title">计算机图形学冲刺站</div>
+          <div class="brand-sub">彭昌猛班 · 全11讲PPT精编</div>
+        </div>
+      </div>
+
+      <div class="overall-box">
+        <div class="overall-head">
+          <span>备考总进度</span>
+          <strong id="overall-pct">0%</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
+        <div class="overall-meta">
+          <span id="overall-detail">章节 0/7 · 记忆卡 0/24 · 大题 0/16</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <div class="nav-group">起步导航</div>
+        <button class="nav-item active" data-view="home">🏠 零基础总览与冲刺计划</button>
+        <button class="nav-item" data-view="chapters">📖 零基础白话课堂 (全7章·11讲)</button>
+
+        <div class="nav-group">交互可视化实验室</div>
+        <button class="nav-item" data-view="lab" data-labtab="raster">🎨 光栅化画线 / 画圆网格演算器</button>
+        <button class="nav-item" data-view="lab" data-labtab="clip">✂️ Cohen-Sutherland 编码裁剪器</button>
+        <button class="nav-item" data-view="lab" data-labtab="matrix">📐 2D 齐次复合变换矩阵计算器</button>
+        <button class="nav-item" data-view="lab" data-labtab="bezier">〰️ 三次 Bezier &amp; 欧拉公式校验</button>
+
+        <div class="nav-group">记忆与实战刷题</div>
+        <button class="nav-item" data-view="flash">🃏 概念公式与口诀翻牌卡 (24张)</button>
+        <button class="nav-item" data-view="practice">🔥 刷题中心 (75客观题 + 16大题)</button>
+        <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn soft full" href="../index.html" style="margin-bottom:6px;text-decoration:none;">🏠 返回五科复习总门户</a>
+        <button class="btn ghost full" id="theme-btn">🌓 切换深色 / 护眼模式</button>
+        <button class="btn ghost full small" id="reset-all-btn" style="margin-top:6px;">🗑️ 重置本地学习进度</button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="btn icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="global-search" placeholder="零基础秒查：搜 齐次坐标 / Bresenham / 编码裁剪 / 灭点 / 伪深度 / Bezier / 活动边表 / 反走样..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <div class="topbar-pills">
+          <span class="pill rose">2027-01-08 09:00–11:00</span>
+          <span class="pill violet">10-A409 · 座位 121</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view active">
+          <div class="hero-card">
+            <div class="hero-left">
+              <div class="hero-badge">🎓 期末收官压轴战 · 距 2027-01-08 还剩 11 天 · 100% 离线可用</div>
+              <h1>《计算机图形学》期末零基础一站式复习总站</h1>
+              <p>完整吃透彭昌猛老师全部 <strong>11 份课件（473 页 PPT + 隐藏板书讲稿 + MathType 原版矩阵公式）</strong>：从实体造型、曲线曲面、2D/3D 齐次变换、三维观察与投影，到裁剪、光栅化、扫描线 AET 与反走样，全部拆解为零基础大白话、高清 SVG 图解、4 大实时交互实验室与全真考场。</p>
+              <div class="exam-strip">
+                <span>📅 考试时间：<b>2027-01-08 09:00–11:00</b>（120 分钟卷面闭卷）</span>
+                <span>📍 考场座位：<b>雅安校区 10-A409 · 座位 121</b></span>
+              </div>
+              <div class="hero-actions">
+                <button class="btn primary" onclick="goView('chapters', 0)">🚀 从第 1 章零基础开啃</button>
+                <button class="btn soft" onclick="goView('lab', 'raster')">🎨 玩转光栅化 / 裁剪 / 矩阵实验室</button>
+                <button class="btn soft" onclick="goView('practice')">🔥 刷 75 客观题 + 16 推导大题</button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-tile"><div class="stat-num">11讲</div><div class="stat-lbl">473 页 PPT 全吃透</div></div>
+              <div class="stat-tile"><div class="stat-num">4大</div><div class="stat-lbl">交互式可视化实验室</div></div>
+              <div class="stat-tile"><div class="stat-num">75+16</div><div class="stat-lbl">客观题 + 计算推导大题</div></div>
+              <div class="stat-tile"><div class="stat-num">11天</div><div class="stat-lbl">距 1月8日 期末压轴考</div></div>
+            </div>
+          </div>
+
+          <!-- SCORE & PIPELINE OVERVIEW -->
+          <div class="card">
+            <div class="card-title">📊 卷面 100 分考点透视：一条“渲染流水线”串起全部 11 讲 PPT</div>
+            <p class="muted">计算机图形学不是死记硬背的散装概念！全书就是把<strong>“三维数学模型 → 屏幕像素点”</strong>走一遍：先造模型（03–04），再摆姿势和摆相机（05–09），再裁掉窗外（10），最后点亮像素并消除锯齿（11–13）。</p>
+            <div class="score-bar">
+              <div class="sb-seg seg-model" style="width:20%" title="造型与曲线 约20分">造型/曲线 20%</div>
+              <div class="sb-seg seg-trans" style="width:30%" title="变换与观察投影 约30分">变换/观察/投影 30%</div>
+              <div class="sb-seg seg-clip" style="width:20%" title="裁剪算法 约20分">裁剪算法 20%</div>
+              <div class="sb-seg seg-raster" style="width:30%" title="光栅化与填充反走样 约30分">光栅化/AET/反走样 30%</div>
+            </div>
+            <div class="grid-4" style="margin-top:14px;">
+              <div class="mini-box">
+                <div class="mini-head">① 造型与曲线 (PPT 03–04)</div>
+                <p><b>概念 + 性质 + 公式推导</b>：B-Rep/CSG/八叉树对比、欧拉公式验证、Hermite/Bezier/B样条矩阵与 de Casteljau 递推。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">② 几何与观察投影 (PPT 05–09)</div>
+                <p><b>必考矩阵计算大题！</b>齐次坐标复合变换、绕任意点/轴旋转、观察流水线、视口公式、透视投影矩阵与伪深度/灭点。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">③ 图形裁剪 (PPT 10)</div>
+                <p><b>套路最稳的送分大题！</b>Cohen-Sutherland <code>D₃D₂D₁D₀</code> 编码求交、Liang-Barsky <code>Q/D</code> 参数化、S-H 逐边裁剪。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">④ 光栅化与反走样 (PPT 11–13)</div>
+                <p><b>必考逐点填表大题！</b>DDA/中点/Bresenham 画线、中点画圆、扫描线 ET/AEL 填表、种子填充、点阵/矢量字与反走样。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 TRAPS -->
+          <div class="card warn-card">
+            <div class="card-title">⚠️ 考前 1 分钟必看：彭老师 PPT 特有的 6 个“一不留神就扣光分”大坑</div>
+            <div class="trap-grid" id="trap-grid"></div>
+          </div>
+
+          <!-- INTERACTIVE STUDY PLAN -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">📅 交互式冲刺复习打卡计划（自动保存勾选）</div>
+                <p class="muted" style="margin:2px 0 0;">今天 2026-12-28，距 2027-01-08 考试还有 11 天！考前穿插其他科目，挑 5 天稳冲高分或最后 2 天极限保过：</p>
+              </div>
+              <div class="seg-ctrl">
+                <button class="seg-btn active" data-plan="plan5" onclick="switchPlan('plan5', this)">5 天稳冲 90+ 版</button>
+                <button class="seg-btn" data-plan="plan2" onclick="switchPlan('plan2', this)">2 天考前极限保过版</button>
+              </div>
+            </div>
+            <div id="plan-container" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CHAPTERS -->
+        <section id="view-chapters" class="view">
+          <div class="chapter-bar" id="chapter-tabs"></div>
+          <div id="chapter-content"></div>
+        </section>
+
+        <!-- VIEW 3: INTERACTIVE GRAPHICS LAB -->
+        <section id="view-lab" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title" style="margin:0;">🧪 计算机图形学 · 零基础四大交互式可视化实验室</div>
+                <p class="muted" style="margin:4px 0 0;">考试最怕“公式看懂了但手算填表老算错”？在这里输入任意坐标/参数，立即看<strong>完整板书步骤 + 像素/几何 SVG 实时画图</strong>！</p>
+              </div>
+              <div class="seg-ctrl" id="lab-tab-bar">
+                <button class="seg-btn active" data-lab="raster" onclick="switchLabTab('raster')">🎨 画线 &amp; 画圆光栅化</button>
+                <button class="seg-btn" data-lab="clip" onclick="switchLabTab('clip')">✂️ 编码 &amp; 参数裁剪</button>
+                <button class="seg-btn" data-lab="matrix" onclick="switchLabTab('matrix')">📐 2D 齐次复合变换</button>
+                <button class="seg-btn" data-lab="bezier" onclick="switchLabTab('bezier')">〰️ Bezier &amp; 欧拉公式</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAB PANEL 1: RASTERIZATION -->
+          <div id="lab-panel-raster" class="lab-panel active">
+            <div class="card">
+              <div class="card-header-row">
+                <div class="card-title" style="margin:0;">🎨 实验室 1：光栅化画线（DDA / 中点 / Bresenham）与中点画圆网格演算器</div>
+                <div class="seg-ctrl">
+                  <button class="seg-btn active" id="rmode-line-btn" onclick="setRasterMode('line')">📏 直线光栅化</button>
+                  <button class="seg-btn" id="rmode-circle-btn" onclick="setRasterMode('circle')">⭕ 中点画圆法</button>
+                </div>
+              </div>
+
+              <div id="raster-line-ctrl" style="margin-top:12px;">
+                <div class="preset-wrap" id="line-presets"></div>
+                <div class="lab-inputs">
+                  <div class="field">
+                    <label>选择算法</label>
+                    <select id="line-algo" onchange="runLineLab()">
+                      <option value="bresenham">Bresenham 画线算法（整数 d = 2Δy − Δx）</option>
+                      <option value="midpoint">中点画线算法（F(M) = a + 0.5b，PPT原版）</option>
+                      <option value="dda">DDA 数值微分法（yᵢ₊₁ = yᵢ + k）</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>起点 x₀</label><input type="number" id="line-x0" value="0" min="-20" max="30" /></div>
+                  <div class="field"><label>起点 y₀</label><input type="number" id="line-y0" value="0" min="-20" max="30" /></div>
+                  <div class="field"><label>终点 x₁</label><input type="number" id="line-x1" value="6" min="-20" max="30" /></div>
+                  <div class="field"><label>终点 y₁</label><input type="number" id="line-y1" value="4" min="-20" max="30" /></div>
+                  <div class="field" style="justify-content:flex-end;">
+                    <button class="btn primary" style="height:40px;" onclick="runLineLab()">⚡ 逐步演算像素</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="raster-circle-ctrl" style="display:none;margin-top:12px;">
+                <div class="preset-wrap" id="circle-presets"></div>
+                <div class="lab-inputs">
+                  <div class="field"><label>圆心 x<sub>c</sub></label><input type="number" id="cir-xc" value="0" min="-15" max="15" /></div>
+                  <div class="field"><label>圆心 y<sub>c</sub></label><input type="number" id="cir-yc" value="0" min="-15" max="15" /></div>
+                  <div class="field"><label>半径 R（建议 3–14）</label><input type="number" id="cir-r" value="8" min="2" max="18" /></div>
+                  <div class="field" style="justify-content:flex-end;">
+                    <button class="btn primary" style="height:40px;" onclick="runCircleLab()">⚡ 演算 1/8 圆弧并 8 对称绘图</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="raster-output"></div>
+          </div>
+
+          <!-- LAB PANEL 2: CLIPPING -->
+          <div id="lab-panel-clip" class="lab-panel">
+            <div class="card">
+              <div class="card-title">✂️ 实验室 2：Cohen-Sutherland 4位区域编码裁剪交互器（附 Liang-Barsky 对照校验）</div>
+              <p class="muted">严格遵循彭老师 PPT 编码规则：<strong><code>D₃D₂D₁D₀ = 上(y&gt;yₜ) 下(y&lt;y_b) 右(x&gt;xᵣ) 左(x&lt;xₗ)</code></strong>，按<strong>左 → 右 → 上 → 下</strong>顺序求交裁剪！</p>
+              <div class="preset-wrap" id="clip-presets"></div>
+              <div class="lab-inputs">
+                <div class="field"><label>窗口左 x<sub>L</sub></label><input type="number" id="clip-xl" value="2" /></div>
+                <div class="field"><label>窗口右 x<sub>R</sub></label><input type="number" id="clip-xr" value="8" /></div>
+                <div class="field"><label>窗口下 y<sub>B</sub></label><input type="number" id="clip-yb" value="2" /></div>
+                <div class="field"><label>窗口上 y<sub>T</sub></label><input type="number" id="clip-yt" value="6" /></div>
+              </div>
+              <div class="lab-inputs" style="margin-top:10px;">
+                <div class="field"><label>线段起点 x₁</label><input type="number" id="clip-x1" value="1" step="0.5" /></div>
+                <div class="field"><label>线段起点 y₁</label><input type="number" id="clip-y1" value="5" step="0.5" /></div>
+                <div class="field"><label>线段终点 x₂</label><input type="number" id="clip-x2" value="9" step="0.5" /></div>
+                <div class="field"><label>线段终点 y₂</label><input type="number" id="clip-y2" value="1" step="0.5" /></div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn primary" style="height:40px;" onclick="runClipLab()">⚡ 计算编码与裁剪步骤</button>
+                </div>
+              </div>
+            </div>
+            <div id="clip-output"></div>
+          </div>
+
+          <!-- LAB PANEL 3: 2D MATRIX -->
+          <div id="lab-panel-matrix" class="lab-panel">
+            <div class="card">
+              <div class="card-title">📐 实验室 3：2D 齐次坐标复合变换矩阵计算器（列向量左乘 <code>P' = M · P</code>）</div>
+              <p class="muted">严格按 PPT 05/06 规范：点用<strong>列向量</strong> <code>[x, y, 1]ᵀ</code>，<strong>先做的变换矩阵放在右边，后做的矩阵放在左边</strong>！支持一键演示“绕任意定点旋转”和“先转后移 vs 先移后转”。</p>
+              <div class="preset-wrap" id="mat-presets"></div>
+              <div class="lab-inputs">
+                <div class="field"><label>测试点 x</label><input type="number" id="mat-px" value="3" step="0.5" /></div>
+                <div class="field"><label>测试点 y</label><input type="number" id="mat-py" value="1" step="0.5" /></div>
+                <div class="field">
+                  <label>变换模式</label>
+                  <select id="mat-mode" onchange="toggleMatModeFields()">
+                    <option value="pivot-rot">绕任意定点 (x_f, y_f) 逆时针旋转 θ°（三步复合）</option>
+                    <option value="pivot-scale">相对任意定点 (x_f, y_f) 放缩 (S_x, S_y)（三步复合）</option>
+                    <option value="rt-vs-tr">先绕原点转 θ° 再平移 (t_x, t_y) vs 顺序颠倒对比</option>
+                    <option value="stretch-diag">PPT 原例：沿 (0,0)→(1,1) 方向拉伸 S 倍（三步复合）</option>
+                    <option value="basic">单一基本变换（平移 / 旋转 / 放缩 / X错切 / Y错切）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="lab-inputs" id="mat-params-row" style="margin-top:10px;">
+                <div class="field" id="f-xf"><label>参考点 x<sub>f</sub> / 平移 t<sub>x</sub></label><input type="number" id="mat-p1" value="1" step="0.5" /></div>
+                <div class="field" id="f-yf"><label>参考点 y<sub>f</sub> / 平移 t<sub>y</sub></label><input type="number" id="mat-p2" value="1" step="0.5" /></div>
+                <div class="field" id="f-ang"><label>角度 θ（度，逆时针为正）/ 系数 S<sub>x</sub></label><input type="number" id="mat-p3" value="90" step="5" /></div>
+                <div class="field" id="f-sy" style="display:none;"><label>放缩 S<sub>y</sub> / 错切系数</label><input type="number" id="mat-p4" value="1" step="0.5" /></div>
+                <div class="field" id="f-sub" style="display:none;">
+                  <label>基本变换类型</label>
+                  <select id="mat-basic-kind">
+                    <option value="T">平移 T(tx, ty)</option>
+                    <option value="R">逆时针旋转 R(θ)</option>
+                    <option value="S">放缩 S(Sx, Sy)</option>
+                    <option value="SHx">沿 X 轴错切 SHx(a)</option>
+                    <option value="SHy">沿 Y 轴错切 SHy(b)</option>
+                  </select>
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn primary" style="height:40px;" onclick="runMatrixLab()">⚡ 生成 3×3 齐次矩阵推导</button>
+                </div>
+              </div>
+            </div>
+            <div id="matrix-output"></div>
+          </div>
+
+          <!-- LAB PANEL 4: BEZIER + EULER -->
+          <div id="lab-panel-bezier" class="lab-panel">
+            <div class="card">
+              <div class="card-title">〰️ 实验室 4A：三次 Bezier 曲线 &amp; de Casteljau 步步演算器</div>
+              <p class="muted">拖动参数 <code>t</code> 滑块或输入 4 个控制点，实时查看 <strong>Bernstein 权重</strong>、<strong>矩阵乘法 <code>T·M_be·G_be</code></strong> 与 <strong>de Casteljau 几何三级递推点</strong>！</p>
+              <div class="preset-wrap" id="bez-presets"></div>
+              <div class="grid-4">
+                <div class="mini-box">
+                  <div class="mini-head">控制点 P₀ (起点)</div>
+                  <div style="display:flex;gap:6px;"><input type="number" id="bz-x0" value="0" style="width:100%;" oninput="runBezierLab()" /><input type="number" id="bz-y0" value="0" style="width:100%;" oninput="runBezierLab()" /></div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-head">控制点 P₁</div>
+                  <div style="display:flex;gap:6px;"><input type="number" id="bz-x1" value="2" style="width:100%;" oninput="runBezierLab()" /><input type="number" id="bz-y1" value="6" style="width:100%;" oninput="runBezierLab()" /></div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-head">控制点 P₂</div>
+                  <div style="display:flex;gap:6px;"><input type="number" id="bz-x2" value="6" style="width:100%;" oninput="runBezierLab()" /><input type="number" id="bz-y2" value="6" style="width:100%;" oninput="runBezierLab()" /></div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-head">控制点 P₃ (终点)</div>
+                  <div style="display:flex;gap:6px;"><input type="number" id="bz-x3" value="8" style="width:100%;" oninput="runBezierLab()" /><input type="number" id="bz-y3" value="0" style="width:100%;" oninput="runBezierLab()" /></div>
+                </div>
+              </div>
+              <div class="lab-inputs" style="margin-top:12px;align-items:center;">
+                <div class="field" style="flex:2;">
+                  <label>参数 t ∈ [0, 1]：<strong id="bz-t-lbl">0.50</strong></label>
+                  <input type="range" id="bz-t-range" min="0" max="1" step="0.05" value="0.5" oninput="syncBezierT(this.value)" />
+                </div>
+                <div class="field">
+                  <label>精确输入 t</label>
+                  <input type="number" id="bz-t" value="0.5" min="0" max="1" step="0.05" oninput="syncBezierT(this.value)" />
+                </div>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn primary" style="height:40px;" onclick="runBezierLab()">⚡ 刷新演算</button>
+                </div>
+              </div>
+            </div>
+            <div id="bezier-output"></div>
+
+            <div class="card" style="margin-top:18px;">
+              <div class="card-title">🧊 实验室 4B：三维多面体欧拉公式 &amp; 广义欧拉-庞加莱公式校验器</div>
+              <p class="muted">快速验证实体边界表示（B-Rep）的拓扑合法性：简单多面体满足 <code>V − E + F = 2</code>；带孔/多壳体满足广义欧拉公式 <code>V − E + F − H = 2(C − G)</code>（亦写作 <code>V − E + F − R = 2(S − G)</code>）。</p>
+              <div class="preset-wrap" id="euler-presets"></div>
+              <div class="lab-inputs">
+                <div class="field"><label>顶点数 V</label><input type="number" id="eu-v" value="8" min="0" oninput="runEulerLab()" /></div>
+                <div class="field"><label>棱边数 E</label><input type="number" id="eu-e" value="12" min="0" oninput="runEulerLab()" /></div>
+                <div class="field"><label>面数 F</label><input type="number" id="eu-f" value="6" min="0" oninput="runEulerLab()" /></div>
+                <div class="field"><label>面内环数 H</label><input type="number" id="eu-h" value="0" min="0" oninput="runEulerLab()" /></div>
+                <div class="field"><label>独立壳体数 C</label><input type="number" id="eu-c" value="1" min="1" oninput="runEulerLab()" /></div>
+                <div class="field"><label>贯穿孔/亏格 G</label><input type="number" id="eu-g" value="0" min="0" oninput="runEulerLab()" /></div>
+              </div>
+              <div id="euler-output" style="margin-top:12px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: FLASHCARDS -->
+        <section id="view-flash" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🃏 核心概念 / 公式 / 算法口诀翻牌记忆卡（24 张）</div>
+                <p class="muted" style="margin:2px 0 0;">闭卷考试别死记硬背长段文字！只背<strong>橙色关键词骨架与核心公式</strong>，考场用自己话展开即可拿满分。快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
+              </div>
+              <div class="filter-row">
+                <button class="btn soft" onclick="setFlashFilter('all')">全部 (24)</button>
+                <button class="btn warn" onclick="setFlashFilter('todo')">只看未掌握 (<span id="f-todo-cnt">24</span>)</button>
+                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/24</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-stage" id="flash-stage"></div>
+
+          <div class="flash-controls">
+            <button class="btn" onclick="moveFlash(-1)">← 上一张</button>
+            <div style="display:flex;gap:10px;">
+              <button class="btn warn" onclick="markFlash(false)">🔁 还需再背</button>
+              <button class="btn good" onclick="markFlash(true)">✅ 已牢记关键词</button>
+            </div>
+            <button class="btn primary" onclick="moveFlash(1)">下一张 →</button>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PRACTICE CENTER -->
+        <section id="view-practice" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🔥 综合刷题实战中心（75 道高频客观题 + 16 道手算推导大题）</div>
+                <p class="muted" style="margin:2px 0 0;">100% 紧扣彭老师 11 份 PPT 考点与板书例题！自动收集本轮错题，计算大题支持一键送入可视化实验室核对每一步。</p>
+              </div>
+              <div class="seg-ctrl">
+                <button class="seg-btn active" data-pmode="objective" onclick="switchPractice('objective', this)">📝 75 道高频客观题</button>
+                <button class="seg-btn" data-pmode="calc" onclick="switchPractice('calc', this)">✏️ 16 道计算与推导大题</button>
+              </div>
+            </div>
+          </div>
+          <div id="practice-body"></div>
+        </section>
+
+        <!-- VIEW 6: 120-MIN MOCK EXAM -->
+        <section id="view-mock" class="view">
+          <div class="card mock-bar">
+            <div>
+              <div class="card-title" style="margin:0;">⏱️ 计算机图形学期末全真模拟考场（120 分钟 · 100 分）</div>
+              <div class="muted" style="font-size:13px;">模拟 2027-01-08 卷面闭卷考核：判断15分 + 单选30分 + 填空速算10分 + 简答15分 + 综合计算填表大题30分</div>
+            </div>
+            <div class="timer-box">
+              <span class="timer-display" id="mock-timer">120:00</span>
+              <button class="btn soft" id="timer-start-btn" onclick="toggleTimer()">▶ 开始计时</button>
+              <button class="btn" onclick="resetMock()">↺ 重置考卷</button>
+              <button class="btn primary" onclick="gradeMock()">✅ 交卷批改</button>
+            </div>
+          </div>
+          <div id="mock-summary" style="display:none;"></div>
+          <div id="mock-paper"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="data-chapters.js"></script>
+  <script src="data-quizzes.js"></script>
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

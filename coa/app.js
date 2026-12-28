@@ -1,0 +1,675 @@
+// ============================================================
+// app.js — 计算机组成原理与系统结构 · 零基础期末复习总站核心引擎
+// localStorage key: coa_exam_2027_v1
+// ============================================================
+
+const STORE_KEY = "coa_exam_2027_v1";
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme || "",
+        planMode: parsed.planMode || "plan5",
+        planDone: parsed.planDone || {},
+        chaptersDone: parsed.chaptersDone || {},
+        probsDone: parsed.probsDone || {},
+        flashMaster: parsed.flashMaster || {},
+        mcqOk: parsed.mcqOk || {},
+        mcqWrong: parsed.mcqWrong || {}
+      };
+    }
+  } catch (e) {}
+  return {
+    theme: "",
+    planMode: "plan5",
+    planDone: {},
+    chaptersDone: {},
+    probsDone: {},
+    flashMaster: {},
+    mcqOk: {},
+    mcqWrong: {}
+  };
+}
+
+let STATE = loadStore();
+
+function saveStore() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STATE)); } catch (e) {}
+  updateOverallProgress();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// ========== NAVIGATION & OVERALL PROGRESS ==========
+function goView(viewId, param) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById("view-" + viewId);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => {
+    n.classList.toggle("active", n.dataset.view === viewId);
+  });
+  document.getElementById("sidebar")?.classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (viewId === "chapters" && typeof param === "number") {
+    selectChapter(param);
+  }
+}
+
+function updateOverallProgress() {
+  const chCount = Object.values(STATE.chaptersDone).filter(Boolean).length;
+  const probCount = Object.values(STATE.probsDone).filter(Boolean).length;
+  const flashCount = Object.values(STATE.flashMaster).filter(Boolean).length;
+  const mcqCount = Object.values(STATE.mcqOk).filter(Boolean).length;
+
+  const totalUnits = CHAPTERS.length + BIG_PROBLEMS.length + FLASHCARDS.length + MCQ_120.length;
+  const doneUnits = chCount + probCount + flashCount + mcqCount;
+  const pct = Math.round((doneUnits / totalUnits) * 100);
+
+  document.getElementById("overall-pct").textContent = pct + "%";
+  document.getElementById("overall-bar").style.width = pct + "%";
+  document.getElementById("overall-detail").textContent =
+    `章节 ${chCount}/${CHAPTERS.length} · 大题 ${probCount}/${BIG_PROBLEMS.length} · 卡 ${flashCount}/${FLASHCARDS.length} · 题 ${mcqCount}/${MCQ_120.length}`;
+}
+
+// ========== HOME: EXAM COUNTDOWN, TRAPS & STUDY PLAN ==========
+function renderHome() {
+  document.getElementById("trap-grid").innerHTML = EXAM_TRAPS.map(t =>
+    `<div class="trap-item"><b>${t.title}</b><div>${t.desc}</div></div>`
+  ).join("");
+  renderPlan();
+}
+
+function switchPlan(mode) {
+  STATE.planMode = mode;
+  saveStore();
+  renderPlan();
+}
+
+function renderPlan() {
+  const days = STUDY_PLANS[STATE.planMode] || STUDY_PLANS.plan5;
+  document.querySelectorAll("[data-plan]").forEach(b => b.classList.toggle("active", b.dataset.plan === STATE.planMode));
+  document.getElementById("plan-container").innerHTML = days.map(d => {
+    const doneCnt = d.tasks.filter(t => STATE.planDone[t.id]).length;
+    return `<div class="plan-day">
+      <div class="plan-day-head">
+        <strong>${d.day}</strong>
+        <span class="tag ${doneCnt === d.tasks.length ? "good" : "orange"}">${doneCnt}/${d.tasks.length} · ${d.goal}</span>
+      </div>
+      ${d.tasks.map(t => `
+        <div class="plan-task ${STATE.planDone[t.id] ? "done" : ""}">
+          <input type="checkbox" ${STATE.planDone[t.id] ? "checked" : ""} onchange="togglePlanTask('${t.id}', this.checked)" />
+          <span style="flex:1;" onclick="togglePlanTask('${t.id}', !STATE.planDone['${t.id}'])">${t.text}</span>
+          <button class="btn small soft" onclick="goView('${t.view}', ${t.param !== undefined ? t.param : "undefined"})">前往 →</button>
+        </div>
+      `).join("")}
+    </div>`;
+  }).join("");
+}
+
+function togglePlanTask(id, checked) {
+  STATE.planDone[id] = checked;
+  saveStore();
+  renderPlan();
+}
+
+// ========== VIEW 2: CHAPTERS ==========
+let activeChapterIdx = 0;
+
+function renderChapterTabs() {
+  document.getElementById("chapter-tabs").innerHTML = CHAPTERS.map((c, i) =>
+    `<button class="chap-pill ${i === activeChapterIdx ? "active" : ""} ${STATE.chaptersDone[c.id] ? "learned" : ""}" onclick="selectChapter(${i})">
+      ${STATE.chaptersDone[c.id] ? "✅ " : ""}${c.short}
+    </button>`
+  ).join("");
+}
+
+function selectChapter(idx) {
+  activeChapterIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+  renderChapterTabs();
+  const c = CHAPTERS[activeChapterIdx];
+  const learned = !!STATE.chaptersDone[c.id];
+  document.getElementById("chapter-content").innerHTML = `
+    <div class="card">
+      <div class="card-header-row">
+        <div class="card-title" style="margin:0;">${c.title}</div>
+        <button class="btn ${learned ? "good" : "primary"}" onclick="toggleChapterDone('${c.id}')">
+          ${learned ? "✅ 本章已学完（点击取消）" : "☑ 标记本章已学完"}
+        </button>
+      </div>
+    </div>
+    ${c.body}
+    <div style="display:flex;justify-content:space-between;margin-top:16px;">
+      <button class="btn" ${activeChapterIdx === 0 ? "disabled" : ""} onclick="selectChapter(${activeChapterIdx - 1})">← 上一章</button>
+      <button class="btn primary" ${activeChapterIdx === CHAPTERS.length - 1 ? "disabled" : ""} onclick="selectChapter(${activeChapterIdx + 1})">下一章 →</button>
+    </div>
+  `;
+}
+
+function toggleChapterDone(chId) {
+  STATE.chaptersDone[chId] = !STATE.chaptersDone[chId];
+  saveStore();
+  selectChapter(activeChapterIdx);
+}
+
+// ========== VIEW 4: 16 BIG PROBLEMS ==========
+function renderProblems() {
+  const filter = document.getElementById("prob-filter").value;
+  const items = filter === "all" ? BIG_PROBLEMS : BIG_PROBLEMS.filter(p => p.tag === filter);
+  const doneTotal = BIG_PROBLEMS.filter(p => STATE.probsDone[p.id]).length;
+  document.getElementById("prob-done-pill").textContent = `已独立做出 ${doneTotal}/${BIG_PROBLEMS.length}`;
+
+  document.getElementById("problems-list").innerHTML = items.map(p => {
+    const done = !!STATE.probsDone[p.id];
+    return `<div class="q-card" id="prob-card-${p.id}">
+      <div class="q-meta">
+        <span class="tag ${p.tag === "官方参考" ? "orange" : "purple"}">${p.tag} #${p.id}</span>
+        <span class="tag">${p.ch}</span>
+        ${done ? '<span class="tag good">✅ 已独立做出</span>' : ""}
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          ${p.lab ? `<button class="btn small soft" onclick="goView('lab');switchLabTab('${p.lab.tab}');">🧮 送入演算实验室</button>` : ""}
+          <button class="btn small ${done ? "good" : ""}" onclick="toggleProbDone(${p.id})">${done ? "✅ 已掌握" : "标记已做出"}</button>
+        </div>
+      </div>
+      <div style="font-size:16px;font-weight:800;margin:6px 0 8px;">${p.title}</div>
+      <div style="font-size:14.2px;">${p.stem}</div>
+      <details class="fold">
+        <summary>👁️ 展开查看老师板书级分步解析（建议先在草稿纸独立手算）</summary>
+        <div style="font-size:14px;line-height:1.8;">${p.solution}</div>
+      </details>
+    </div>`;
+  }).join("");
+}
+
+function toggleProbDone(id) {
+  STATE.probsDone[id] = !STATE.probsDone[id];
+  saveStore();
+  renderProblems();
+}
+
+// ========== VIEW 5: 28 FLASHCARDS ==========
+let flashCat = "all";
+let flashOnlyTodo = false;
+let flashIdx = 0;
+
+function getFlashList() {
+  return FLASHCARDS.filter(c => {
+    const catOk = flashCat === "all" || c.cat === flashCat;
+    const todoOk = !flashOnlyTodo || !STATE.flashMaster[c.id];
+    return catOk && todoOk;
+  });
+}
+
+function setFlashCat(cat) {
+  flashCat = cat;
+  flashIdx = 0;
+  renderFlash();
+}
+
+function toggleFlashTodo() {
+  flashOnlyTodo = !flashOnlyTodo;
+  flashIdx = 0;
+  const btn = document.getElementById("flash-todo-btn");
+  btn.classList.toggle("primary", flashOnlyTodo);
+  btn.classList.toggle("warn", !flashOnlyTodo);
+  renderFlash();
+}
+
+function renderFlash() {
+  const masterCnt = FLASHCARDS.filter(c => STATE.flashMaster[c.id]).length;
+  document.getElementById("f-ok-cnt").textContent = masterCnt;
+  document.getElementById("f-todo-cnt").textContent = FLASHCARDS.length - masterCnt;
+
+  const list = getFlashList();
+  const stage = document.getElementById("flash-stage");
+  if (!list.length) {
+    stage.innerHTML = `<div class="flash-card"><div class="flash-q">🎉 当前筛选下的简答记忆卡已全部标记为【已牢记】！</div><p class="muted">可点击右上角切换全部分类或关闭“只看未掌握”随时抽查。</p></div>`;
+    return;
+  }
+  if (flashIdx >= list.length) flashIdx = 0;
+  const c = list[flashIdx];
+  const isOk = !!STATE.flashMaster[c.id];
+  stage.innerHTML = `
+    <div class="flash-card" id="active-flash" onclick="this.classList.toggle('flipped')">
+      <div class="q-meta">
+        <span class="tag orange">卡片 ${flashIdx + 1} / ${list.length}</span>
+        <span class="tag purple">${c.cat}</span>
+        ${isOk ? '<span class="tag good">✅ 已牢记</span>' : '<span class="tag warn">待背诵</span>'}
+      </div>
+      <div class="flash-q">${c.q}</div>
+      <div class="muted">👆 点击卡片（或按 <code>Space</code> 空格键）翻转查看【橙色关键词骨架 + 满分展开】</div>
+      <div class="flash-ans">
+        <div class="kw-strip">🔑 采分关键词骨架：${c.kw}</div>
+        <div>${escapeHtml(c.a)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function moveFlash(delta) {
+  const list = getFlashList();
+  if (!list.length) return;
+  flashIdx = (flashIdx + delta + list.length) % list.length;
+  renderFlash();
+}
+
+function markFlash(ok) {
+  const list = getFlashList();
+  if (!list.length) return;
+  const c = list[flashIdx];
+  STATE.flashMaster[c.id] = ok;
+  saveStore();
+  if (flashOnlyTodo && ok) renderFlash();
+  else moveFlash(1);
+}
+
+// ========== VIEW 6: PRACTICE CENTER (120 VERIFIED MCQS) ==========
+let pracFilter = "all";
+let pracList = [...MCQ_120];
+let pracIdx = 0;
+let pracSession = {};
+
+function rebuildPracticeList() {
+  if (pracFilter === "all") pracList = [...MCQ_120];
+  else if (pracFilter === "wrong") pracList = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
+  else if (pracFilter === "unmastered") pracList = MCQ_120.filter(q => !STATE.mcqOk[q.id]);
+  else pracList = MCQ_120.filter(q => q.ch === pracFilter);
+  pracIdx = 0;
+  pracSession = {};
+}
+
+function setPracticeFilter(f) {
+  pracFilter = f;
+  document.getElementById("prac-ch").value = f;
+  rebuildPracticeList();
+  renderPractice();
+}
+
+function shufflePractice() {
+  for (let i = pracList.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pracList[i], pracList[j]] = [pracList[j], pracList[i]];
+  }
+  pracIdx = 0;
+  pracSession = {};
+  renderPractice();
+}
+
+function resetPracticeSession() {
+  pracSession = {};
+  pracIdx = 0;
+  renderPractice();
+}
+
+function renderPractice() {
+  const okTotal = MCQ_120.filter(q => STATE.mcqOk[q.id]).length;
+  const wrongTotal = MCQ_120.filter(q => STATE.mcqWrong[q.id]).length;
+  document.getElementById("prac-ok-pill").textContent = `累计攻克 ${okTotal}/${MCQ_120.length}`;
+  document.getElementById("prac-wrong-pill").textContent = `错题本 ${wrongTotal} 题`;
+
+  const barPct = pracList.length ? Math.round(((pracIdx + 1) / pracList.length) * 100) : 0;
+  document.getElementById("prac-bar").style.width = barPct + "%";
+
+  const body = document.getElementById("practice-body");
+  if (!pracList.length) {
+    body.innerHTML = `<div class="card">🎉 当前筛选条件下暂无题目！（若正在看「专属错题本」，说明你的错题已经全部清零！）</div>`;
+    return;
+  }
+
+  const q = pracList[pracIdx];
+  const st = pracSession[pracIdx] || { done: false, ok: false, sel: "" };
+  const optsHtml = q.opts.map(o => {
+    const k = o[0];
+    let cls = "opt-btn";
+    if (st.done) {
+      if (k === q.ans) cls += " correct";
+      else if (st.sel === k) cls += " wrong";
+    }
+    return `<button class="${cls}" onclick="pickPracticeOpt('${k}')">${o}</button>`;
+  }).join("");
+
+  const roundOk = Object.values(pracSession).filter(x => x.done && x.ok).length;
+  const roundDone = Object.values(pracSession).filter(x => x.done).length;
+
+  body.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="tag orange">第 ${pracIdx + 1} / ${pracList.length} 题</span>
+        <span class="tag purple">${q.ch}</span>
+        <span class="tag">${q.src}</span>
+        ${STATE.mcqOk[q.id] ? '<span class="tag good">✅ 已攻克</span>' : ""}
+        ${STATE.mcqWrong[q.id] ? '<span class="tag bad">🔥 错题本</span>' : ""}
+        <span class="muted" style="margin-left:auto;font-size:12.5px;">本轮正确 ${roundOk}/${roundDone}</span>
+      </div>
+      <div class="q-stem">${q.q}</div>
+      <div class="opts">${optsHtml}</div>
+      <div class="exp-box ${st.done ? "show" : ""}">
+        <b>${st.ok ? "✅ 回答正确！" : `❌ 答错了（你选 ${st.sel}，已自动收入专属错题本）`}</b> ｜ 正确答案：<b>${q.ans}</b><br/>
+        <b>解析：</b>${q.exp}
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <button class="btn" onclick="movePractice(-1)">← 上一题</button>
+      ${STATE.mcqWrong[q.id] ? `<button class="btn small good" onclick="removeWrong(${q.id})">移出错题本</button>` : ""}
+      <button class="btn primary" onclick="movePractice(1)">下一题 →</button>
+    </div>
+  `;
+}
+
+function pickPracticeOpt(k) {
+  if (pracSession[pracIdx]?.done) return;
+  const q = pracList[pracIdx];
+  const ok = k === q.ans;
+  pracSession[pracIdx] = { done: true, ok, sel: k };
+  if (ok) {
+    STATE.mcqOk[q.id] = true;
+    delete STATE.mcqWrong[q.id];
+  } else {
+    STATE.mcqWrong[q.id] = true;
+  }
+  saveStore();
+  renderPractice();
+}
+
+function removeWrong(id) {
+  delete STATE.mcqWrong[id];
+  saveStore();
+  if (pracFilter === "wrong") rebuildPracticeList();
+  renderPractice();
+}
+
+function movePractice(delta) {
+  if (!pracList.length) return;
+  pracIdx = (pracIdx + delta + pracList.length) % pracList.length;
+  renderPractice();
+}
+
+// ========== VIEW 7: 120-MIN MOCK EXAM ==========
+let mockSeconds = 120 * 60;
+let mockTimerHandle = null;
+let mockGraded = false;
+let lastObjScore = 0;
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+function toggleTimer() {
+  const btn = document.getElementById("timer-start-btn");
+  if (mockTimerHandle) {
+    clearInterval(mockTimerHandle);
+    mockTimerHandle = null;
+    btn.textContent = "▶ 继续计时";
+  } else {
+    mockTimerHandle = setInterval(() => {
+      if (mockSeconds > 0) mockSeconds--;
+      const disp = document.getElementById("mock-timer");
+      disp.textContent = formatTime(mockSeconds);
+      disp.classList.toggle("urgent", mockSeconds <= 600);
+      if (mockSeconds === 0) {
+        clearInterval(mockTimerHandle);
+        mockTimerHandle = null;
+        alert("⏰ 120 分钟上机考试时间到！请点击「交卷批改」查看客观题得分与主观题评分标准。");
+      }
+    }, 1000);
+    btn.textContent = "⏸ 暂停计时";
+  }
+}
+
+function renderMockPaper() {
+  const p = document.getElementById("mock-paper");
+  let html = "";
+
+  // I. 40 Single-Choice (40 pts)
+  html += `<div class="card"><div class="card-title">一、单项选择题（共 40 题，每题 1 分，共 40 分 · 自动阅卷）</div>`;
+  MOCK_EXAM.single.forEach((item, i) => {
+    html += `<div style="padding:11px 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:700;margin-bottom:6px;">${i + 1}. ${item.q} <span class="muted" style="font-weight:400;font-size:12px;">[${item.ch}]</span></div>
+      <div style="display:grid;gap:5px;">
+        ${item.opts.map(o => `<label style="cursor:pointer;"><input type="radio" name="ms-${i}" value="${o[0]}" /> ${o}</label>`).join("")}
+      </div>
+      <div class="exp-box" id="ms-exp-${i}"></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // II. 5 Short-Answer Essay (20 pts)
+  html += `<div class="card"><div class="card-title">二、名词解释与简答题（共 5 题，每题 4 分，共 20 分 · 交卷后展开采分点自评）</div>`;
+  MOCK_EXAM.essay.forEach((item, i) => {
+    html += `<div style="padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:700;margin-bottom:6px;">${item.q}</div>
+      <textarea id="me-in-${i}" rows="4" style="width:100%;" placeholder="按关键词骨架分点写出要点..."></textarea>
+      <div class="exp-box" id="me-exp-${i}">
+        <b>采分评分参考：</b><div style="white-space:pre-wrap;margin:6px 0;">${escapeHtml(item.ref)}</div>
+        <div class="filter-row" style="margin-top:8px;"><b>本题自评得分（0–${item.max}分）：</b><input type="number" class="subj-score" min="0" max="${item.max}" step="0.5" value="0" oninput="recalcMockTotal()" style="width:82px;" /></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // III. 4 Calculation & Analysis Problems (40 pts)
+  html += `<div class="card"><div class="card-title">三、综合计算与分析题（共 4 大题，共 40 分 · 交卷后对照步步评分标准自评）</div>`;
+  MOCK_EXAM.calc.forEach((item, i) => {
+    html += `<div style="padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:800;font-size:15.5px;margin-bottom:6px;color:var(--primary);">${item.title}</div>
+      <div style="margin-bottom:8px;font-size:14px;">${item.stem}</div>
+      <textarea id="mc-in-${i}" rows="5" style="width:100%;" placeholder="写明公式、中间推导过程和单位..."></textarea>
+      <div class="exp-box" id="mc-exp-${i}">
+        <b>步步评分标准（共 ${item.max} 分）：</b><div style="margin:6px 0;line-height:1.8;">${item.ref}</div>
+        <div class="filter-row" style="margin-top:8px;"><b>本题自评得分（0–${item.max}分）：</b><input type="number" class="subj-score" min="0" max="${item.max}" step="0.5" value="0" oninput="recalcMockTotal()" style="width:82px;" /></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  p.innerHTML = html;
+}
+
+function gradeMock() {
+  if (mockTimerHandle) toggleTimer();
+  mockGraded = true;
+  let scoreS = 0;
+
+  MOCK_EXAM.single.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="ms-${i}"]:checked`)?.value || "";
+    const ok = sel === item.ans;
+    if (ok) scoreS += 1;
+    const box = document.getElementById(`ms-exp-${i}`);
+    box.style.borderLeftColor = ok ? "var(--good)" : "var(--bad)";
+    box.style.background = ok ? "var(--good-soft)" : "var(--bad-soft)";
+    box.innerHTML = `${ok ? "✅ 正确 (+1分)" : `❌ 答错（你选：${sel || "未答"}，正解：${item.ans}）`} ｜ ${item.exp}`;
+    box.classList.add("show");
+  });
+
+  MOCK_EXAM.essay.forEach((_, i) => document.getElementById(`me-exp-${i}`).classList.add("show"));
+  MOCK_EXAM.calc.forEach((_, i) => document.getElementById(`mc-exp-${i}`).classList.add("show"));
+
+  lastObjScore = scoreS;
+  const sum = document.getElementById("mock-summary");
+  sum.style.display = "block";
+  sum.innerHTML = `<div class="card" style="border-left:5px solid var(--good);">
+    <div class="card-title">🎯 40 道选择题自动阅卷完成！（简答与 4 大计算题评分标准已展开，填入自评分自动汇总总分）</div>
+    <div class="grid-4" style="margin-top:10px;">
+      <div class="mini-box"><div class="mini-head">客观选择题 (自动)</div><strong style="font-size:21px;">${lastObjScore} / 40</strong><br/><span class="muted">答对 ${scoreS} 题，答错 ${40 - scoreS} 题</span></div>
+      <div class="mini-box"><div class="mini-head">主观题得分 (自评)</div><strong style="font-size:21px;" id="mock-subj-score">0 / 60</strong><br/><span class="muted">简答 20 分 + 计算 40 分</span></div>
+      <div class="mini-box"><div class="mini-head">全卷总分</div><strong style="font-size:22px;color:var(--primary);" id="mock-total-score">${lastObjScore} / 100</strong></div>
+      <div class="mini-box"><div class="mini-head">用时情况</div><strong>已用 ${formatTime(120 * 60 - mockSeconds)}</strong><br/><span class="muted">目标：选择 ≥ 34，主观 ≥ 50</span></div>
+    </div>
+  </div>`;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function recalcMockTotal() {
+  if (!mockGraded) return;
+  let subj = 0;
+  document.querySelectorAll(".subj-score").forEach(inp => {
+    const max = parseFloat(inp.max) || 0;
+    const v = Math.min(max, Math.max(0, parseFloat(inp.value) || 0));
+    subj += v;
+  });
+  document.getElementById("mock-subj-score").textContent = `${subj} / 60`;
+  document.getElementById("mock-total-score").textContent = `${lastObjScore + subj} / 100`;
+}
+
+function resetMock() {
+  if (mockTimerHandle) toggleTimer();
+  mockSeconds = 120 * 60;
+  mockGraded = false;
+  document.getElementById("mock-timer").textContent = "120:00";
+  document.getElementById("mock-timer").classList.remove("urgent");
+  document.getElementById("timer-start-btn").textContent = "▶ 开始计时";
+  document.getElementById("mock-summary").style.display = "none";
+  renderMockPaper();
+}
+
+// ========== GLOBAL INSTANT SEARCH ==========
+let SEARCH_INDEX = [];
+
+function buildSearchIndex() {
+  const idx = [];
+  CHAPTERS.forEach((c, i) => idx.push({
+    type: "📖 白话章节",
+    title: c.title,
+    text: c.title + " " + c.keywords,
+    action: () => goView("chapters", i)
+  }));
+  BIG_PROBLEMS.forEach(p => idx.push({
+    type: "✏️ 计算大题 #" + p.id,
+    title: p.title,
+    text: p.title + " " + p.ch + " " + p.stem + " " + p.solution,
+    action: () => {
+      document.getElementById("prob-filter").value = "all";
+      renderProblems();
+      goView("problems");
+      setTimeout(() => document.getElementById("prob-card-" + p.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+    }
+  }));
+  FLASHCARDS.forEach((f, i) => idx.push({
+    type: "🃏 简答记忆卡",
+    title: f.q,
+    text: f.q + " " + f.kw + " " + f.a,
+    action: () => {
+      flashCat = "all";
+      flashOnlyTodo = false;
+      document.getElementById("flash-cat").value = "all";
+      flashIdx = i;
+      renderFlash();
+      goView("flash");
+    }
+  }));
+  MCQ_120.forEach(q => idx.push({
+    type: "🔥 选择题 #" + q.id,
+    title: `[${q.ch}] ${q.q.slice(0, 46)}`,
+    text: q.q + " " + q.opts.join(" ") + " " + q.exp + " " + q.src,
+    action: () => {
+      pracFilter = "all";
+      document.getElementById("prac-ch").value = "all";
+      pracList = [...MCQ_120];
+      pracIdx = MCQ_120.findIndex(x => x.id === q.id);
+      pracSession = {};
+      renderPractice();
+      goView("practice");
+    }
+  }));
+  return idx;
+}
+
+function initSearch() {
+  SEARCH_INDEX = buildSearchIndex();
+  const input = document.getElementById("global-search");
+  const dd = document.getElementById("search-dropdown");
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { dd.classList.remove("show"); return; }
+    const hits = SEARCH_INDEX.filter(item => item.text.toLowerCase().includes(q)).slice(0, 14);
+    if (!hits.length) {
+      dd.innerHTML = `<div class="search-hit"><div class="search-hit-sub">未找到「${escapeHtml(q)}」，换个关键词试试（如：CPI、补码、IEEE、双符号位、Cache、参考9、页表、存在位、流水线、DMA）</div></div>`;
+    } else {
+      dd.innerHTML = hits.map((h, i) =>
+        `<div class="search-hit" data-hit="${i}">
+          <div class="search-hit-title">${h.type} · ${escapeHtml(h.title)}</div>
+        </div>`
+      ).join("");
+      dd.querySelectorAll(".search-hit").forEach((el, i) => {
+        el.addEventListener("click", () => {
+          hits[i].action();
+          dd.classList.remove("show");
+          input.value = "";
+        });
+      });
+    }
+    dd.classList.add("show");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".search-wrap")) dd.classList.remove("show");
+  });
+}
+
+// ========== BOOTSTRAP ==========
+document.addEventListener("DOMContentLoaded", () => {
+  if (STATE.theme === "dark") document.documentElement.dataset.theme = "dark";
+
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => goView(btn.dataset.view));
+  });
+  document.getElementById("menu-toggle").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+  document.getElementById("theme-btn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "" : "dark";
+    document.documentElement.dataset.theme = next;
+    STATE.theme = next;
+    saveStore();
+  });
+  document.getElementById("reset-all-btn").addEventListener("click", () => {
+    if (confirm("确定要清空所有本地打卡、章节完成、大题掌握与错题记录吗？")) {
+      localStorage.removeItem(STORE_KEY);
+      STATE = loadStore();
+      renderHome();
+      selectChapter(activeChapterIdx);
+      renderProblems();
+      renderFlash();
+      rebuildPracticeList();
+      renderPractice();
+      updateOverallProgress();
+    }
+  });
+
+  // Flashcard keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (!document.getElementById("view-flash").classList.contains("active")) return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      document.getElementById("active-flash")?.classList.toggle("flipped");
+    } else if (e.code === "ArrowRight") {
+      moveFlash(1);
+    } else if (e.code === "ArrowLeft") {
+      moveFlash(-1);
+    }
+  });
+
+  renderHome();
+  selectChapter(0);
+  runBinLab();
+  runIeeeFromDec();
+  runCacheLab();
+  runPerfLab();
+  runMemLab();
+  renderProblems();
+  renderFlash();
+  rebuildPracticeList();
+  renderPractice();
+  renderMockPaper();
+  initSearch();
+  updateOverallProgress();
+});

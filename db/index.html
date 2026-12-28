@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据库原理与应用 A · 零基础期末冲刺总站 (2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">DB</div>
+        <div>
+          <div class="brand-title">数据库零基础冲刺站</div>
+          <div class="brand-sub">2026秋 · 潘勇浩班全套汇总</div>
+        </div>
+      </div>
+
+      <div class="overall-box">
+        <div class="overall-head">
+          <span>备考总进度</span>
+          <strong id="overall-pct">0%</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
+        <div class="overall-meta">
+          <span id="overall-detail">章节 0/8 · 错题 0/35</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <div class="nav-group">起步导航</div>
+        <button class="nav-item active" data-view="home">🏠 零基础总览与打卡计划</button>
+        <button class="nav-item" data-view="chapters">📖 零基础白话课堂 (全7章+Hadoop)</button>
+
+        <div class="nav-group">重难点实验室</div>
+        <button class="nav-item" data-view="lab">🧮 规范化算法步步演算器</button>
+        <button class="nav-item" data-view="sql">💻 30分 SQL 六大场景训练营</button>
+        <button class="nav-item" data-view="er">🗺️ 15分 E-R 读图与设计精讲</button>
+
+        <div class="nav-group">记忆与实战刷题</div>
+        <button class="nav-item" data-view="flash">🃏 15分简答与口诀翻牌卡</button>
+        <button class="nav-item" data-view="practice">🔥 刷题中心 (35错题+102题+算法)</button>
+        <button class="nav-item" data-view="mock">⏱️ 90分钟全真模拟考场</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn soft full" href="../index.html" style="margin-bottom:6px;text-decoration:none;">🏠 返回五科复习总门户</a>
+        <button class="btn ghost full" id="theme-btn">🌓 切换深色 / 护眼模式</button>
+        <button class="btn ghost full small" id="reset-all-btn" style="margin-top:6px;">🗑️ 重置本地学习进度</button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="btn icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="global-search" placeholder="零基础秒查：搜 笛卡尔积 / 候选码 / HAVING / BEFORE / 新奥尔良 / 日志 / 范式..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <div class="topbar-pills">
+          <span class="pill blue">90分钟 · 100分</span>
+          <span class="pill amber">客观40% + 主观60%</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view active">
+          <div class="hero-card">
+            <div class="hero-left">
+              <div class="hero-badge">🎓 专为零基础大学生打造 · 100% 离线可用 · 自动保存进度</div>
+              <h1>《数据库原理与应用 A》期末一站式复习总站</h1>
+              <p>已把本地《考前展望 2026》、雨课堂全部 <strong>14 节 PPT (451 页)</strong>、<strong>X.0 学习要点</strong>、<strong>15 份作业与期末卷</strong> 以及你的 <strong>35 道错题</strong> 全部拆成零基础看得懂的大白话、图解、互动演算器与刷题系统。</p>
+              <div class="hero-actions">
+                <button class="btn primary" onclick="goView('chapters')">🚀 从零开始学第 1 章</button>
+                <button class="btn soft" onclick="goView('practice')">🔥 先把 35 道错题清零</button>
+                <button class="btn soft" onclick="goView('lab')">🧮 试试规范化算法演算器</button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-tile"><div class="stat-num">451</div><div class="stat-lbl">页 PPT 全覆盖</div></div>
+              <div class="stat-tile"><div class="stat-num">35</div><div class="stat-lbl">道个人错题精析</div></div>
+              <div class="stat-tile"><div class="stat-num">55</div><div class="stat-lbl">道 SQL 实战命令</div></div>
+              <div class="stat-tile"><div class="stat-num">102+</div><div class="stat-lbl">道高频真题题库</div></div>
+            </div>
+          </div>
+
+          <!-- SCORE BREAKDOWN -->
+          <div class="card">
+            <div class="card-title">📊 试卷 100 分结构透视：零基础怎么稳过 &amp; 冲 90+？</div>
+            <p class="muted">严格依据《考前展望-2026.pdf》，考试 90 分钟，<strong>主观题占 60 分</strong>——先把下面 3 块“套路最固定”的主观大题吃透，你就已经稳稳过线了！</p>
+            <div class="score-bar">
+              <div class="sb-seg seg-obj" style="width:40%" title="客观题 40分">客观题 40分</div>
+              <div class="sb-seg seg-qa" style="width:15%" title="问答题 15分">问答 15分</div>
+              <div class="sb-seg seg-er" style="width:15%" title="E-R读图 15分">E-R读图 15分</div>
+              <div class="sb-seg seg-sql" style="width:30%" title="SQL命令设计 30分">SQL命令设计 30分</div>
+            </div>
+            <div class="grid-4" style="margin-top:14px;">
+              <div class="mini-box">
+                <div class="mini-head">① 客观题（约 40 分）</div>
+                <p>判断约10题(10分) + 单选约25题(25分) + 少量概念/速算。<b>用时 ≤ 30分钟</b>，抓紧刷透本网站 35 错题 + 102 高频题。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">② 问答题（3 题 15 分）</div>
+                <p><b>最容易白捡的 15 分！</b>潘 sir 强调：别死背整段，用“翻牌记忆卡”记住<b>关键词骨架</b>，考场用自己话展开。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">③ E-R 读图理解（15 分）</div>
+                <p><b>套路最固定的 15 分！</b>固定 4 小问（描述图→查路径→改图→转关系模式标主外码），套模板轻松拿 13–15 分。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">④ SQL 命令设计（30 分）</div>
+                <p><b>半壁江山！</b>15 条标准 SQL（每条 2 分），只考划重点命令；不考 <code>SHOW TABLES / DESCRIBE</code>。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 TRAPS -->
+          <div class="card warn-card">
+            <div class="card-title">⚠️ 考前 1 分钟必看：本课程最易丢冤枉分的 5 个特有大坑</div>
+            <div class="trap-grid" id="trap-grid"></div>
+          </div>
+
+          <!-- INTERACTIVE STUDY PLAN -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">📅 交互式冲刺复习打卡计划（自动保存勾选）</div>
+                <p class="muted" style="margin:2px 0 0;">根据你距离考试还剩几天切换模式，点任务即可打卡并直达对应学习区！</p>
+              </div>
+              <div class="seg-ctrl">
+                <button class="seg-btn active" data-plan="plan5" onclick="switchPlan('plan5', this)">5 天稳冲 90+ 版</button>
+                <button class="seg-btn" data-plan="plan3" onclick="switchPlan('plan3', this)">3 天极限保过版</button>
+              </div>
+            </div>
+            <div id="plan-container" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CHAPTERS -->
+        <section id="view-chapters" class="view">
+          <div class="chapter-bar" id="chapter-tabs"></div>
+          <div id="chapter-content"></div>
+        </section>
+
+        <!-- VIEW 3: NORMALIZATION LAB -->
+        <section id="view-lab" class="view">
+          <div class="card">
+            <div class="card-title">🧮 第 5 章规范化算法 · 零基础交互式步步演算器</div>
+            <p class="muted">《考前展望》红字强调：<strong>求属性集闭包、求候选码、求最小函数依赖集、判断 1NF–BCNF 范式、无损连接判定</strong>必须掌握方法！点下方课程原题一键载入，或自己输入任意 <code>U</code> 和 <code>F</code>，系统会像老师板书一样一步步给你演算出每一步过程！</p>
+
+            <div class="preset-wrap" id="lab-presets"></div>
+
+            <div class="lab-inputs">
+              <div class="field">
+                <label>属性集 U（连续字母，如 <code>ABCDE</code>）</label>
+                <input type="text" id="lab-u" value="ABCDE" />
+              </div>
+              <div class="field" style="flex:2;">
+                <label>函数依赖集 F（逗号分隔，箭头可用 <code>-></code> 或 <code>→</code>）</label>
+                <input type="text" id="lab-f" value="AB->C, AD->E, BE->A, B->D" />
+              </div>
+              <div class="field">
+                <label>指定求闭包的属性集 X（可选，如 <code>CD</code>）</label>
+                <input type="text" id="lab-x" value="AB" />
+              </div>
+            </div>
+
+            <div class="lab-inputs" style="margin-top:10px;">
+              <div class="field" style="flex:2;">
+                <label>（选填）模式分解 ρ，用于 Chase 无损连接与保持依赖测试（逗号分隔，如 <code>AD, AB, BE, CDE, AE</code>）</label>
+                <input type="text" id="lab-rho" placeholder="留空则跳过分解测试；填写如 AB, BC, CD" />
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button class="btn primary" style="height:40px;" onclick="runLab()">⚡ 开始逐步演算</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="lab-output"></div>
+
+          <!-- BONUS JOIN CALCULATOR -->
+          <div class="card" style="margin-top:18px;">
+            <div class="card-title">🔗 附赠工具：第 3 章 SQL 多表 JOIN 行数上下界直观计算器</div>
+            <p class="muted">零基础秒懂第 6 课 P16 经典考题：调整左表、右表的行数，实时看四种连接最少和最多返回多少行！</p>
+            <div class="lab-inputs">
+              <div class="field">
+                <label>左表行数 m（如学生表）</label>
+                <input type="number" id="join-m" value="30" min="0" max="10000" oninput="calcJoin()" />
+              </div>
+              <div class="field">
+                <label>右表行数 n（如活动表）</label>
+                <input type="number" id="join-n" value="6" min="0" max="10000" oninput="calcJoin()" />
+              </div>
+            </div>
+            <div class="grid-4" id="join-result" style="margin-top:12px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SQL BOOTCAMP -->
+        <section id="view-sql" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">💻 30 分 SQL 命令设计训练营（55 道全场景实战）</div>
+                <p class="muted" style="margin:2px 0 0;">完整收录《考前展望》点名的 <strong>6 大业务系统</strong> ＋ <strong><code>作业3-2</code> 图书管理全部 25 题</strong>，附带“关键词自动体检”与万能模板速查！</p>
+              </div>
+              <button class="btn soft" onclick="toggleSqlCheat()">📋 展开 / 收起 SQL 万能语法速查卡</button>
+            </div>
+            <div id="sql-cheat" class="cheat-box" style="display:none;margin-top:12px;"></div>
+            <div class="filter-row" style="margin-top:14px;">
+              <select id="sql-scene" onchange="renderSqlList()">
+                <option value="all">全部 6 大场景 (55题)</option>
+                <option value="图书管理(作业3-2)">⭐ 图书管理 · 作业3-2原题 (25题)</option>
+                <option value="人事管理">人事管理 (10题)</option>
+                <option value="销售管理">销售管理 (6题)</option>
+                <option value="学生管理">学生管理 (6题)</option>
+                <option value="教材与材料管理">教材 &amp; 材料管理 (8题)</option>
+              </select>
+              <select id="sql-kind" onchange="renderSqlList()">
+                <option value="all">全部命令类型</option>
+                <option value="DDL/DCL">建删改表 / 视图 / 索引 / 授权回收</option>
+                <option value="单表查询">单表 / 去重 / 条件 / 模糊 / 排序 / LIMIT</option>
+                <option value="统计分组">聚合函数 / GROUP BY / HAVING</option>
+                <option value="连接与嵌套">多表 JOIN / LEFT JOIN / 子查询 / EXISTS</option>
+                <option value="增删改">INSERT / UPDATE / DELETE</option>
+              </select>
+              <span class="muted" id="sql-count"></span>
+            </div>
+          </div>
+          <div id="sql-list"></div>
+        </section>
+
+        <!-- VIEW 5: E-R STUDIO -->
+        <section id="view-er" class="view">
+          <div class="card">
+            <div class="card-title">🗺️ 15 分 E-R 读图理解与数据库设计专题（4 套高清图解）</div>
+            <p class="muted">零基础必拿的 15 分送分大题！先背熟下方“4 问万能答题套路”，再把 4 套真题/模拟题的 SVG 图和关系模式转换逐一练熟。</p>
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="mini-box"><div class="mini-head">第 1 问：描述图信息 (7–8分)</div><p>先按“<b>实体名：包含属性 A、B、C</b>”列清全部矩形；再按“<b>联系名(1:n/m:n)：一个X对应多个Y，附属性Z</b>”列清全部菱形，绝不漏点！</p></div>
+              <div class="mini-box"><div class="mini-head">第 2 问：能否查出某信息 (2–3分)</div><p>先答<b>能/不能</b>，再用“<b>实体A —(联系1)→ 实体B —(联系2)→ 实体C</b>”写清信息连通路径即可拿满分。</p></div>
+              <div class="mini-box"><div class="mini-head">第 3 问：按新需求改图 (2–3分)</div><p>先判断新属性属于某个实体还是某个<b>联系</b>（如“选修时间”属于选修联系），写出“在 XX 上新增 YY 属性”＋理由。</p></div>
+              <div class="mini-box"><div class="mini-head">第 4 问：转关系模式 (4–5分)</div><p>牢记四铁律：<b>实体→1表；1:1并任意端；1:n并n端(加1端主码)；m:n及三元独立建表(组合主码)</b>。千万标清主码与外码！</p></div>
+            </div>
+            <div class="seg-ctrl" id="er-tabs" style="margin-top:16px;"></div>
+          </div>
+          <div id="er-stage"></div>
+        </section>
+
+        <!-- VIEW 6: FLASHCARDS -->
+        <section id="view-flash" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🃏 15 分简答题 &amp; 算法口诀翻牌记忆卡（16 张）</div>
+                <p class="muted" style="margin:2px 0 0;">潘 sir 秘诀：只记<strong>橙色关键词骨架</strong>，考试用自己的话组织即可拿满分！快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
+              </div>
+              <div class="filter-row">
+                <button class="btn soft" onclick="setFlashFilter('all')">全部 (16)</button>
+                <button class="btn warn" onclick="setFlashFilter('todo')">只看未掌握 (<span id="f-todo-cnt">16</span>)</button>
+                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/16</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-stage" id="flash-stage"></div>
+
+          <div class="flash-controls">
+            <button class="btn" onclick="moveFlash(-1)">← 上一张</button>
+            <div style="display:flex;gap:10px;">
+              <button class="btn warn" onclick="markFlash(false)">🔁 还需再背</button>
+              <button class="btn good" onclick="markFlash(true)">✅ 已牢记关键词</button>
+            </div>
+            <button class="btn primary" onclick="moveFlash(1)">下一张 →</button>
+          </div>
+        </section>
+
+        <!-- VIEW 7: PRACTICE CENTER -->
+        <section id="view-practice" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🔥 综合刷题实战中心</div>
+                <p class="muted" style="margin:2px 0 0;">个人 35 道雨课堂错题 ＋ 全课程 102 道高频客观题 ＋ 15 道关系代数/规范化手算题，全部一站刷完！</p>
+              </div>
+              <div class="seg-ctrl">
+                <button class="seg-btn active" data-pmode="mistakes" onclick="switchPractice('mistakes', this)">🎯 个人35错题</button>
+                <button class="seg-btn" data-pmode="objective" onclick="switchPractice('objective', this)">📝 102高频客观题</button>
+                <button class="seg-btn" data-pmode="algo" onclick="switchPractice('algo', this)">✏️ 15道算法手算题</button>
+              </div>
+            </div>
+          </div>
+          <div id="practice-body"></div>
+        </section>
+
+        <!-- VIEW 8: 90-MIN MOCK EXAM -->
+        <section id="view-mock" class="view">
+          <div class="card mock-bar">
+            <div>
+              <div class="card-title" style="margin:0;">⏱️ 2026 期末全真模拟考场（90 分钟 · 100 分）</div>
+              <div class="muted" style="font-size:13px;">1:1 复刻《考前展望》结构：判断10分 + 单选25分 + 速算5分 + 问答15分 + 科研E-R 15分 + SQL 30分</div>
+            </div>
+            <div class="timer-box">
+              <span class="timer-display" id="mock-timer">90:00</span>
+              <button class="btn soft" id="timer-start-btn" onclick="toggleTimer()">▶ 开始计时</button>
+              <button class="btn" onclick="resetMock()">↺ 重置考卷</button>
+              <button class="btn primary" onclick="gradeMock()">✅ 交卷批改</button>
+            </div>
+          </div>
+          <div id="mock-summary" style="display:none;"></div>
+          <div id="mock-paper"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="data-chapters.js"></script>
+  <script src="data-quizzes.js"></script>
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

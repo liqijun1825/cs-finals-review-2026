@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算机组成原理与系统结构 · 零基础期末冲刺总站 (2027)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">COA</div>
+        <div>
+          <div class="brand-title">计组零基础冲刺站</div>
+          <div class="brand-sub">陈晓燕班 · 期末参考全覆盖</div>
+        </div>
+      </div>
+
+      <div class="overall-box">
+        <div class="overall-head">
+          <span>备考总进度</span>
+          <strong id="overall-pct">0%</strong>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
+        <div class="overall-meta">
+          <span id="overall-detail">章节 0/7 · 大题 0/16 · 记忆卡 0/28</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <div class="nav-group">起步导航</div>
+        <button class="nav-item active" data-view="home">🏠 零基础总览与打卡计划</button>
+        <button class="nav-item" data-view="chapters">📖 零基础白话课堂 (全7章精讲)</button>
+
+        <div class="nav-group">硬核计算实验室</div>
+        <button class="nav-item" data-view="lab">🧮 计组 4合1 交互演算器</button>
+        <button class="nav-item" data-view="problems">✏️ 16道计算大题全通关 (含官方10题)</button>
+
+        <div class="nav-group">记忆与实战刷题</div>
+        <button class="nav-item" data-view="flash">🃏 28张简答与名词翻牌卡</button>
+        <button class="nav-item" data-view="practice">🔥 120道高频客观题刷题中心</button>
+        <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn soft full" href="../index.html" style="margin-bottom:6px;text-decoration:none;">🏠 返回五科复习总门户</a>
+        <button class="btn ghost full" id="theme-btn">🌓 切换深色 / 护眼模式</button>
+        <button class="btn ghost full small" id="reset-all-btn" style="margin-top:6px;">🗑️ 重置本地学习进度</button>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="btn icon-btn" id="menu-toggle" aria-label="菜单">☰</button>
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="global-search" placeholder="零基础秒查：搜 CPI / 补码 / IEEE754 / 双符号位 / Cache / 页表 / 存在位 / 流水线冒险 / DMA..." autocomplete="off" />
+          <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <div class="topbar-pills">
+          <span class="pill orange">2027-01-06 19:00–21:00</span>
+          <span class="pill indigo">雅安 10-B303 · 座位37 · 上机</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view active">
+          <div class="hero-card">
+            <div class="hero-left">
+              <div class="hero-badge">🎓 专为零基础打造 · 100% 离线可用 · 自动保存本地进度</div>
+              <h1>《计算机组成原理与系统结构》期末一站式复习总站</h1>
+              <div class="hero-exam-strip">
+                <span class="exam-chip">📅 考试时间：2027-01-06 19:00–21:00（晚场 120 分钟）</span>
+                <span class="exam-chip">📍 雅安校区 10-B303 · 座位 37（上机考核）</span>
+                <span class="exam-chip" id="countdown-chip">⏳ 距考约 9 天（2026-12-28 起冲刺）</span>
+              </div>
+              <p>完整整合《计组复习参考最终版》、陈晓燕老师期末重点笔记、两段《最后一节课录音》压轴提示，以及 <strong>677 题选择题汇总库</strong>，全套拆成零基础大白话图解、4 合 1 步步演算实验室、16 道官方/拓展计算大题与全真模考。</p>
+              <div class="hero-actions">
+                <button class="btn primary" onclick="goView('chapters', 0)">🚀 从第 1 章零基础入门</button>
+                <button class="btn soft" onclick="goView('lab')">🧮 打开 4合1 计组演算实验室</button>
+                <button class="btn soft" onclick="goView('problems')">✏️ 刷透官方 10 道参考大题</button>
+              </div>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-tile"><div class="stat-num">10+6</div><div class="stat-lbl">官方参考+拓展大题</div></div>
+              <div class="stat-tile"><div class="stat-num">120</div><div class="stat-lbl">道精选高频客观题</div></div>
+              <div class="stat-tile"><div class="stat-num">28</div><div class="stat-lbl">张简答名词记忆卡</div></div>
+              <div class="stat-tile"><div class="stat-num">4合1</div><div class="stat-lbl">交互式步步演算器</div></div>
+            </div>
+          </div>
+
+          <!-- SCORE BREAKDOWN & RECORDING HINTS -->
+          <div class="card">
+            <div class="card-title">📊 期末考情与录音划重点透视：零基础怎样稳过 &amp; 冲 90+？</div>
+            <p class="muted">综合《计组复习参考最终版》与《最后一节课录音 1/2》，本课 120 分钟上机考核重点极度集中——<strong>把下面 4 大核心板块吃透，拿高分非常稳！</strong></p>
+            <div class="score-bar">
+              <div class="sb-seg seg-obj" style="width:40%" title="高频客观选择题 40分">选择题 40分</div>
+              <div class="sb-seg seg-qa" style="width:20%" title="简答与名词解释 20分">简答/名词 20分</div>
+              <div class="sb-seg seg-calc1" style="width:20%" title="性能与指令通路大题 20分">性能+指令/CPU 20分</div>
+              <div class="sb-seg seg-calc2" style="width:20%" title="存储芯片+Cache+虚存 20分">存储+Cache+虚存 20分</div>
+            </div>
+            <div class="grid-4" style="margin-top:14px;">
+              <div class="mini-box">
+                <div class="mini-head">① 录音 1 核心（性能/编码/指令）</div>
+                <p>必会 <b>CPI / MIPS / 优化重算占比</b>（参考 1–3）；原反补移 + IEEE 754 + 大小端；扩展操作码、寻址方式、参考 4–8 机器码拼接与单总线通路。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">② 录音 2 核心（优先保存储大题）</div>
+                <p><b>芯片字/位扩展与片选范围</b>；直接/组相联/全相联地址拆解；<b>参考 9（532B、按行93.75% vs 按列0%）</b>与 <b>参考 10（C0H→64块 vs C1H→65块）</b>；虚存页表转换。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">③ 简答 &amp; 名词送分板块</div>
+                <p>严格覆盖《复习参考》点名的 <b>第 1–7 章课后第 2 题</b> ＋ 控存与主存对比 ＋ 流水线三大冒险（原因+例子+方案）＋ 陈老师笔记核心概念与 DMA。</p>
+              </div>
+              <div class="mini-box">
+                <div class="mini-head">④ 选择题（约 40 题）</div>
+                <p>第 3 章（移位、一位乘、Booth、恢复余数、CLA、标志位）以及总线仲裁、中断/DMA 优先以选择题考查，刷透本站 120 题库即可稳拿 35+！</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 EXAM TRAPS -->
+          <div class="card warn-card">
+            <div class="card-title">⚠️ 考前 1 分钟必看：本课程最易丢冤枉分的 6 个特有大坑（录音实录防坑）</div>
+            <div class="trap-grid" id="trap-grid"></div>
+          </div>
+
+          <!-- INTERACTIVE STUDY PLAN -->
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">📅 交互式冲刺复习打卡计划（自动保存勾选）</div>
+                <p class="muted" style="margin:2px 0 0;">现在距 2027-01-06 晚 19:00 还有 9 天，按节奏选 5 天稳冲版或 2 天极限保过版，点任务即可打卡并直达学习区！</p>
+              </div>
+              <div class="seg-ctrl">
+                <button class="seg-btn active" data-plan="plan5" onclick="switchPlan('plan5')">5 天稳冲 90+ 版</button>
+                <button class="seg-btn" data-plan="plan2" onclick="switchPlan('plan2')">2 天极限保过版</button>
+              </div>
+            </div>
+            <div id="plan-container" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CHAPTERS -->
+        <section id="view-chapters" class="view">
+          <div class="chapter-bar" id="chapter-tabs"></div>
+          <div id="chapter-content"></div>
+        </section>
+
+        <!-- VIEW 3: 4-IN-1 INTERACTIVE CALCULATION LAB -->
+        <section id="view-lab" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🧮 计算机组成原理 · 4 合 1 零基础交互演算实验室</div>
+                <p class="muted" style="margin:2px 0 0;">输入题目数字，像老师板书一样逐位推演——彻底消灭二进制转换、补码溢出、IEEE 754、Cache 地址划分、CPI 优化与芯片扩展的粗心失分！</p>
+              </div>
+            </div>
+            <div class="seg-ctrl" style="margin-top:12px;">
+              <button class="seg-btn active" data-labtab="bin" onclick="switchLabTab('bin')">① 原反补移 &amp; 双符号位溢出</button>
+              <button class="seg-btn" data-labtab="ieee" onclick="switchLabTab('ieee')">② IEEE 754 双向拆解器</button>
+              <button class="seg-btn" data-labtab="cache" onclick="switchLabTab('cache')">③ Cache 映射 &amp; 访存时间</button>
+              <button class="seg-btn" data-labtab="perf" onclick="switchLabTab('perf')">④ CPU 性能 &amp; 芯片扩展</button>
+            </div>
+          </div>
+
+          <!-- LAB PANEL 1: BIN / COMPLEMENT / OVERFLOW -->
+          <div id="lab-panel-bin" class="lab-panel active">
+            <div class="card">
+              <div class="card-title">① 原码 / 反码 / 补码 / 移码 步步转换与双符号位加减溢出演算器</div>
+              <div class="preset-wrap">
+                <button class="btn small soft" onclick="loadBinPreset(8, -27, -27, 40, 'add')">题库#6: 8位 -27 (E5H)</button>
+                <button class="btn small soft" onclick="loadBinPreset(8, -128, 90, 50, 'add')">8位极限 -128 &amp; 90+50正溢</button>
+                <button class="btn small soft" onclick="loadBinPreset(8, -101, -90, -50, 'add')">题库#232: 9BH(-101) &amp; 负溢</button>
+                <button class="btn small soft" onclick="loadBinPreset(8, -10, 100, -40, 'sub')">8位 -10 &amp; 100-(-40)正溢</button>
+                <button class="btn small soft" onclick="loadBinPreset(16, -27, 20000, 15000, 'add')">16位有符号扩展 &amp; 加法</button>
+              </div>
+              <div class="lab-inputs">
+                <div class="field" style="max-width:150px;">
+                  <label>机器字长（位）</label>
+                  <select id="bin-bits" onchange="runBinLab()">
+                    <option value="8" selected>8 位（-128 ~ 127）</option>
+                    <option value="16">16 位（-32768 ~ 32767）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>单数编码转换：十进制整数 X</label>
+                  <input type="number" id="bin-x" value="-27" oninput="runBinLab()" />
+                </div>
+                <div class="field" style="max-width:140px;">
+                  <button class="btn primary" style="height:40px;" onclick="runBinLab()">⚡ 立即推演</button>
+                </div>
+              </div>
+              <div id="bin-single-out" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">双符号位（变形补码）加减运算与溢出 / 标志位检验器</div>
+              <div class="lab-inputs">
+                <div class="field">
+                  <label>操作数 A（十进制）</label>
+                  <input type="number" id="bin-a" value="90" oninput="runBinLab()" />
+                </div>
+                <div class="field" style="max-width:160px;">
+                  <label>运算类型</label>
+                  <select id="bin-op" onchange="runBinLab()">
+                    <option value="add" selected>A + B（补码加）</option>
+                    <option value="sub">A - B（A + [-B]补）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>操作数 B（十进制）</label>
+                  <input type="number" id="bin-b" value="50" oninput="runBinLab()" />
+                </div>
+              </div>
+              <div id="bin-alu-out" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <!-- LAB PANEL 2: IEEE 754 -->
+          <div id="lab-panel-ieee" class="lab-panel">
+            <div class="card">
+              <div class="card-title">② IEEE 754 单精度（32位 float）双向步步拆解器</div>
+              <div class="preset-wrap">
+                <button class="btn small soft" onclick="loadIeeeDec(-13.625)">十进制 -13.625 → C15A0000</button>
+                <button class="btn small soft" onclick="loadIeeeDec(-6.5)">讲义例题 -6.5 → C0D00000</button>
+                <button class="btn small soft" onclick="loadIeeeDec(-0.75)">纯小数 -0.75 → BF400000</button>
+                <button class="btn small soft" onclick="loadIeeeDec(1)">基准值 1.0 → 3F800000</button>
+                <button class="btn small soft" onclick="loadIeeeHex('41480000')">十六进制 41480000 → 12.5</button>
+                <button class="btn small soft" onclick="loadIeeeHex('C15A0000')">十六进制 C15A0000 → -13.625</button>
+                <button class="btn small soft" onclick="loadIeeeHex('7F800000')">特殊值 +∞ (7F800000)</button>
+              </div>
+              <div class="grid-2">
+                <div class="mini-box">
+                  <div class="mini-head">方向 A：十进制 → IEEE 754 32位十六进制</div>
+                  <div class="lab-inputs" style="margin-top:8px;">
+                    <div class="field">
+                      <label>输入十进制浮点数（如 -13.625、0.15625）</label>
+                      <input type="text" id="ieee-dec-in" value="-13.625" />
+                    </div>
+                    <button class="btn primary" style="height:40px;" onclick="runIeeeFromDec()">转成 32位码 →</button>
+                  </div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-head">方向 B：8位十六进制 → 十进制真值</div>
+                  <div class="lab-inputs" style="margin-top:8px;">
+                    <div class="field">
+                      <label>输入 8 位十六进制（如 41480000 或 0xC0D00000）</label>
+                      <input type="text" id="ieee-hex-in" value="41480000" />
+                    </div>
+                    <button class="btn indigo" style="height:40px;" onclick="runIeeeFromHex()">← 还原十进制</button>
+                  </div>
+                </div>
+              </div>
+              <div id="ieee-out" style="margin-top:16px;"></div>
+            </div>
+          </div>
+
+          <!-- LAB PANEL 3: CACHE -->
+          <div id="lab-panel-cache" class="lab-panel">
+            <div class="card">
+              <div class="card-title">③ Cache 地址拆分、总容量与平均访存时间步步计算器</div>
+              <div class="preset-wrap">
+                <button class="btn small soft" onclick="loadCachePreset(256,'MB',512,'B',64,'direct',1,'wt',444,93.75,1,20)">⭐ 官方参考9 (256MB/8行×64B/直接映射)</button>
+                <button class="btn small soft" onclick="loadCachePreset(4,'GB',32,'KB',64,'set',8,'wb','0x008000C0',96.875,2,50)">⭐ 官方参考10 (32位/32KB/8路组相联)</button>
+                <button class="btn small soft" onclick="loadCachePreset(4,'GB',1,'KB',64,'set',4,'wb',1100,95,1,15)">讲义16页 (32位/1KB/4路/地址1100)</button>
+                <button class="btn small soft" onclick="loadCachePreset(16,'MB',512,'B',32,'direct',1,'wt','0x0014',83.33,2,40)">闭卷题C (24位/16行×32B/直接映射)</button>
+              </div>
+              <div class="lab-inputs">
+                <div class="field">
+                  <label>主存容量（按字节编址）</label>
+                  <div style="display:flex;gap:6px;">
+                    <input type="number" id="c-mem-val" value="256" min="1" style="flex:1;" oninput="runCacheLab()" />
+                    <select id="c-mem-unit" style="width:82px;" onchange="runCacheLab()">
+                      <option value="KB">KB</option>
+                      <option value="MB" selected>MB</option>
+                      <option value="GB">GB</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Cache 数据区容量</label>
+                  <div style="display:flex;gap:6px;">
+                    <input type="number" id="c-size-val" value="512" min="1" style="flex:1;" oninput="runCacheLab()" />
+                    <select id="c-size-unit" style="width:82px;" onchange="runCacheLab()">
+                      <option value="B" selected>B</option>
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field" style="max-width:150px;">
+                  <label>块/行大小 (B)</label>
+                  <input type="number" id="c-blk" value="64" min="1" oninput="runCacheLab()" />
+                </div>
+                <div class="field">
+                  <label>映射方式</label>
+                  <select id="c-map" onchange="runCacheLab()">
+                    <option value="direct" selected>直接映射 (1路)</option>
+                    <option value="set">k 路组相联</option>
+                    <option value="full">全相联映射</option>
+                  </select>
+                </div>
+                <div class="field" style="max-width:110px;">
+                  <label>组相联路数 k</label>
+                  <input type="number" id="c-ways" value="4" min="1" oninput="runCacheLab()" />
+                </div>
+              </div>
+              <div class="lab-inputs" style="margin-top:10px;">
+                <div class="field">
+                  <label>写策略（影响脏位）</label>
+                  <select id="c-write" onchange="runCacheLab()">
+                    <option value="wt" selected>写直达 (无脏位 Dirty=0)</option>
+                    <option value="wb">写回法 (每行 +1位 脏位 Dirty)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>测试具体主存地址（十进制或 0x 十六进制）</label>
+                  <input type="text" id="c-addr" value="444" oninput="runCacheLab()" />
+                </div>
+                <div class="field" style="max-width:140px;">
+                  <label>命中率 H (%)</label>
+                  <input type="number" id="c-hit" value="93.75" step="0.01" min="0" max="100" oninput="runCacheLab()" />
+                </div>
+                <div class="field" style="max-width:130px;">
+                  <label>Cache 访存 (ns)</label>
+                  <input type="number" id="c-tc" value="1" step="0.1" min="0" oninput="runCacheLab()" />
+                </div>
+                <div class="field" style="max-width:130px;">
+                  <label>主存访存 (ns)</label>
+                  <input type="number" id="c-tm" value="20" step="0.1" min="0" oninput="runCacheLab()" />
+                </div>
+              </div>
+              <div id="cache-out" style="margin-top:14px;"></div>
+            </div>
+          </div>
+
+          <!-- LAB PANEL 4: CPU PERFORMANCE & MEMORY EXPANSION -->
+          <div id="lab-panel-perf" class="lab-panel">
+            <div class="card">
+              <div class="card-title">④A · CPU 性能（平均 CPI / MIPS / 执行时间 / 指令优化加速比）计算器</div>
+              <div class="preset-wrap">
+                <button class="btn small soft" onclick="loadPerfPreset(1000, 200000, [[60,1],[18,2],[12,4],[10,8]], 0, 1)">⭐ 官方参考2 (1GHz / 4类指令)</button>
+                <button class="btn small soft" onclick="loadPerfPreset(50, 200, [[43,1],[21,2],[12,2],[24,2]], 0, 0.5)">⭐ 官方参考3 (50MHz / A类减半)</button>
+                <button class="btn small soft" onclick="loadPerfPreset(600, 1000000, [[50,1],[30,2],[20,5],[0,1]], 0, 0.5)">闭卷大题A (600MHz / A类减半)</button>
+              </div>
+              <div class="lab-inputs">
+                <div class="field">
+                  <label>CPU 主频 f (MHz，1GHz = 1000)</label>
+                  <input type="number" id="p-mhz" value="50" min="0.01" oninput="runPerfLab()" />
+                </div>
+                <div class="field">
+                  <label>原始总指令数 IC（条）</label>
+                  <input type="number" id="p-ic" value="200" min="1" oninput="runPerfLab()" />
+                </div>
+                <div class="field">
+                  <label>优化目标类别</label>
+                  <select id="p-opt-idx" onchange="runPerfLab()">
+                    <option value="0" selected>A 类指令</option>
+                    <option value="1">B 类指令</option>
+                    <option value="2">C 类指令</option>
+                    <option value="3">D 类指令</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>优化后该类条数保留比例（减半填 0.5）</label>
+                  <input type="number" id="p-opt-factor" value="0.5" step="0.05" min="0" max="2" oninput="runPerfLab()" />
+                </div>
+              </div>
+              <div class="grid-4" style="margin-top:12px;">
+                <div class="mini-box"><div class="mini-head">A 类指令</div>占比% <input type="number" id="p-r0" value="43" style="width:70px;" oninput="runPerfLab()"/> CPI <input type="number" id="p-c0" value="1" style="width:62px;" oninput="runPerfLab()"/></div>
+                <div class="mini-box"><div class="mini-head">B 类指令</div>占比% <input type="number" id="p-r1" value="21" style="width:70px;" oninput="runPerfLab()"/> CPI <input type="number" id="p-c1" value="2" style="width:62px;" oninput="runPerfLab()"/></div>
+                <div class="mini-box"><div class="mini-head">C 类指令</div>占比% <input type="number" id="p-r2" value="12" style="width:70px;" oninput="runPerfLab()"/> CPI <input type="number" id="p-c2" value="2" style="width:62px;" oninput="runPerfLab()"/></div>
+                <div class="mini-box"><div class="mini-head">D 类指令</div>占比% <input type="number" id="p-r3" value="24" style="width:70px;" oninput="runPerfLab()"/> CPI <input type="number" id="p-c3" value="2" style="width:62px;" oninput="runPerfLab()"/></div>
+              </div>
+              <div id="perf-out" style="margin-top:14px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">④B · 主存芯片字位扩展、地址线分配与各组十六进制地址范围计算器</div>
+              <div class="preset-wrap">
+                <button class="btn small soft" onclick="loadMemPreset(4, 8, 1, 4, '0x000')">讲义例1: 1K×4 → 4K×8</button>
+                <button class="btn small soft" onclick="loadMemPreset(128, 8, 16, 8, '0x00000')">讲义例2: 16K×8 → 128K×8</button>
+                <button class="btn small soft" onclick="loadMemPreset(64, 8, 16, 1, '0x0000')">题库#48: 16K×1 → 64K×8</button>
+                <button class="btn small soft" onclick="loadMemPreset(16, 8, 4, 4, '0x0000')">闭卷题C: 4K×4 → 16K×8</button>
+                <button class="btn small soft" onclick="loadMemPreset(32, 16, 8, 8, '0x0000')">自测: 8K×8 → 32K×16</button>
+              </div>
+              <div class="lab-inputs">
+                <div class="field"><label>目标存储单元数 (K)</label><input type="number" id="m-tw" value="4" min="1" oninput="runMemLab()" /></div>
+                <div class="field"><label>目标数据位宽 (位)</label><input type="number" id="m-tb" value="8" min="1" oninput="runMemLab()" /></div>
+                <div class="field"><label>单片存储单元数 (K)</label><input type="number" id="m-cw" value="1" min="1" oninput="runMemLab()" /></div>
+                <div class="field"><label>单片数据位宽 (位)</label><input type="number" id="m-cb" value="4" min="1" oninput="runMemLab()" /></div>
+                <div class="field"><label>起始基址 (十六进制)</label><input type="text" id="m-base" value="0x000" oninput="runMemLab()" /></div>
+              </div>
+              <div id="mem-out" style="margin-top:14px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: 16 WORKED BIG PROBLEMS -->
+        <section id="view-problems" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">✏️ 16 道计算与分析大题通关营（官方参考 10 题 + 6 道高频拓展）</div>
+                <p class="muted" style="margin:2px 0 0;">100% 还原《计组复习参考最终版》全部 10 道大题（含原题表格、反汇编代码与单总线 CPU SVG 图），外加 6 道录音必考补漏大题！</p>
+              </div>
+              <div class="filter-row">
+                <select id="prob-filter" onchange="renderProblems()">
+                  <option value="all">全部 16 道大题</option>
+                  <option value="官方参考">⭐ 官方复习参考原题 (10道)</option>
+                  <option value="拓展必会">🔥 录音与高频拓展题 (6道)</option>
+                </select>
+                <span class="pill good" id="prob-done-pill">已独立做出 0/16</span>
+              </div>
+            </div>
+          </div>
+          <div id="problems-list"></div>
+        </section>
+
+        <!-- VIEW 5: FLASHCARDS -->
+        <section id="view-flash" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🃏 28 张核心简答题 &amp; 名词解释翻牌记忆卡</div>
+                <p class="muted" style="margin:2px 0 0;">完整覆盖《复习参考》第 1–7 章点名课后题 + 控存/主存 + 流水线冒险 + 陈老师笔记高频名词与简答。快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
+              </div>
+              <div class="filter-row">
+                <select id="flash-cat" onchange="setFlashCat(this.value)">
+                  <option value="all">全部分类 (28)</option>
+                  <option value="官方点名简答">⭐ 官方复习参考点名简答</option>
+                  <option value="高频名词解释">📌 陈老师高频名词解释</option>
+                  <option value="存储与IO补充">💾 存储层次与总线 I/O</option>
+                </select>
+                <button class="btn warn small" id="flash-todo-btn" onclick="toggleFlashTodo()">只看未掌握 (<span id="f-todo-cnt">28</span>)</button>
+                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/28</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flash-stage" id="flash-stage"></div>
+
+          <div class="flash-controls">
+            <button class="btn" onclick="moveFlash(-1)">← 上一张</button>
+            <div style="display:flex;gap:10px;">
+              <button class="btn warn" onclick="markFlash(false)">🔁 还需再背</button>
+              <button class="btn good" onclick="markFlash(true)">✅ 已牢记关键词</button>
+            </div>
+            <button class="btn primary" onclick="moveFlash(1)">下一张 →</button>
+          </div>
+        </section>
+
+        <!-- VIEW 6: PRACTICE CENTER (120 MCQS) -->
+        <section id="view-practice" class="view">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title">🔥 120 道高频客观题刷题中心（源自 677 题真题汇总与参考讲义）</div>
+                <p class="muted" style="margin:2px 0 0;">每题均已人工核验答案与零基础白话解析，答错自动进入【专属错题本】并本地保存！</p>
+              </div>
+              <div class="filter-row">
+                <span class="pill good" id="prac-ok-pill">累计攻克 0/120</span>
+                <span class="tag bad" id="prac-wrong-pill">错题本 0 题</span>
+              </div>
+            </div>
+            <div class="filter-row" style="margin-top:12px;">
+              <select id="prac-ch" onchange="setPracticeFilter(this.value)">
+                <option value="all">全部 120 道精选客观题</option>
+                <option value="第1章 概述与性能">第1章 概述与性能</option>
+                <option value="第2章 数据表示与校验">第2章 数据表示与校验</option>
+                <option value="第3章 运算方法与ALU">第3章 运算方法与ALU</option>
+                <option value="第4章 主存与芯片扩展">第4章 主存与芯片扩展</option>
+                <option value="第5章 Cache与虚存">第5章 Cache与虚存</option>
+                <option value="第6章 指令与寻址">第6章 指令与寻址</option>
+                <option value="第7章 CPU与流水线">第7章 CPU与流水线</option>
+                <option value="第8章 总线与I/O">第8章 总线与I/O</option>
+                <option value="wrong">🔥 仅刷专属错题本</option>
+                <option value="unmastered">📌 仅刷未攻克题目</option>
+              </select>
+              <button class="btn small soft" onclick="shufflePractice()">🔀 随机打乱顺序</button>
+              <button class="btn small" onclick="resetPracticeSession()">↺ 重置本轮作答</button>
+            </div>
+            <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="prac-bar" style="width:0%"></div></div>
+          </div>
+          <div id="practice-body"></div>
+        </section>
+
+        <!-- VIEW 7: 120-MIN MOCK EXAM -->
+        <section id="view-mock" class="view">
+          <div class="card mock-bar">
+            <div>
+              <div class="card-title" style="margin:0;">⏱️ 2027 期末全真模拟考场（120 分钟 · 100 分）</div>
+              <div class="muted" style="font-size:13px;">还原上机考场节奏：单选 40 题(40分，自动阅卷) + 简答 5 题(20分) + 4 大计算分析题(40分，展开采分标准自评)</div>
+            </div>
+            <div class="timer-box">
+              <span class="timer-display" id="mock-timer">120:00</span>
+              <button class="btn soft" id="timer-start-btn" onclick="toggleTimer()">▶ 开始计时</button>
+              <button class="btn" onclick="resetMock()">↺ 重置考卷</button>
+              <button class="btn primary" onclick="gradeMock()">✅ 交卷批改</button>
+            </div>
+          </div>
+          <div id="mock-summary" style="display:none;"></div>
+          <div id="mock-paper"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="data-chapters.js"></script>
+  <script src="data-quizzes.js"></script>
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

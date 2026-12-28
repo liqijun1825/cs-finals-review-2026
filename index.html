@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026–2027 期末五科零基础冲刺总门户</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --surface2: #f8fafc; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --shadow: 0 8px 28px rgba(15, 23, 42, .06); --radius: 16px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220; --surface: #131c31; --surface2: #1a2540; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #263450; --shadow: 0 8px 28px rgba(0, 0, 0, .35);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #4f46e5 82%, #7c3aed 100%);
+      color: #fff; border-radius: 22px; padding: 30px 32px; margin-bottom: 22px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+      box-shadow: 0 14px 36px rgba(30, 58, 138, .26);
+    }
+    .hero h1 { margin: 6px 0 8px; font-size: 27px; line-height: 1.25; }
+    .hero p { margin: 0; opacity: .92; font-size: 14.5px; max-width: 700px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill-glass { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 9px 15px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: .15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: .94; }
+    .alert-banner {
+      background: linear-gradient(90deg, rgba(239,68,68,.12), rgba(245,158,11,.12));
+      border: 1px solid rgba(239,68,68,.35); border-left: 5px solid #dc2626;
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 22px; font-size: 14px;
+    }
+    .section-title { font-size: 18px; font-weight: 800; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .course-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+      border-top: 5px solid var(--accent); transition: transform .18s, box-shadow .18s;
+    }
+    .course-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(15, 23, 42, .12); }
+    .cc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .cc-name { font-size: 18px; font-weight: 800; margin: 0; }
+    .cc-cd { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); white-space: nowrap; }
+    .cc-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .cc-meta strong { color: var(--text); }
+    .cc-features { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 11.8px; font-weight: 600; padding: 3px 9px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); }
+    .prog-row { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .track { height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+    .cc-btn {
+      margin-top: auto; width: 100%; justify-content: center;
+      background: var(--accent); color: #fff; border-color: var(--accent); padding: 11px 16px; font-size: 14.5px;
+    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    th { background: var(--surface2); font-weight: 800; }
+    .badge-cbt { background: #eff6ff; color: #1d4ed8; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+    .badge-paper { background: #fef3c7; color: #b45309; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+    [data-theme="dark"] .badge-cbt { background: #172a4f; color: #93c5fd; }
+    [data-theme="dark"] .badge-paper { background: #3b2606; color: #fbbf24; }
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+    .plan-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; font-size: 13px; }
+    .plan-box b { display: block; margin-bottom: 5px; font-size: 13.8px; color: #2563eb; }
+    [data-theme="dark"] .plan-box b { color: #60a5fa; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <span class="pill pill-glass">🎓 2026–2027-1 期末零基础五科全站总控台 · 100% 离线可用</span>
+        <h1>期末五科零基础冲刺复习总门户</h1>
+        <p>已完整汇总 <strong>数据库、算法分析、计算机组成原理、并行分布式、计算机图形学</strong> 全部 5 门课程的课件、复习纲要、题库、录音与实验大题。每门课均内置零基础大白话精讲、高清 SVG 图解、专属交互演算器、翻牌记忆卡与限时全真模拟考场。</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+        <button class="btn" onclick="toggleTheme()">🌓 切换深色 / 护眼模式</button>
+        <span class="pill pill-glass" id="clock-pill">正在读取本地时间…</span>
+      </div>
+    </header>
+
+    <div class="alert-banner">
+      <strong>🔥 备考节奏核心预警：</strong><strong>2027年1月6日（周三）将一天连考三门上机考</strong>（09:00 数据库 → 15:00 算法分析 → 19:00 计组）！务必在 <strong>1月5日前</strong> 先把这三门吃透，再用 <strong>1月6日晚 + 1月7日上午</strong> 冲刺并行分布式（1月7日下午考），<strong>1月7日晚</strong> 冲刺计算机图形学（1月8日上午考）！所有考场均需提前 <strong>15 分钟</strong> 到场。
+    </div>
+
+    <div class="section-title">🚀 五大课程零基础互动复习站（按开考先后排序）</div>
+    <div class="courses-grid" id="courses-grid"></div>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0;">📅 官方考试时间与考场座位总表</div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>场次</th><th>课程名称</th><th>考试时间（提前15分钟到场）</th><th>雅安校区教室</th><th>座位号</th><th>考核方式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>第 1 场</td><td><b>数据库原理与应用 A</b></td><td>2027-01-06（周三）09:00–11:00</td><td>10-B309</td><td><b>15</b></td><td><span class="badge-cbt">上机考核</span></td></tr>
+            <tr><td>第 2 场</td><td><b>算法分析与设计</b></td><td>2027-01-06（周三）15:00–17:00</td><td>10-B307</td><td><b>26</b></td><td><span class="badge-cbt">上机考核</span></td></tr>
+            <tr><td>第 3 场</td><td><b>计算机组成原理与系统结构</b></td><td>2027-01-06（周三）19:00–21:00</td><td>10-B303</td><td><b>37</b></td><td><span class="badge-cbt">上机考核</span></td></tr>
+            <tr><td>第 4 场</td><td><b>并行分布式计算</b></td><td>2027-01-07（周四）15:00–17:00</td><td>10-A304</td><td><b>125</b></td><td><span class="badge-paper">卷面考核</span></td></tr>
+            <tr><td>第 5 场</td><td><b>计算机图形学</b></td><td>2027-01-08（周五）09:00–11:00</td><td>10-A409</td><td><b>121</b></td><td><span class="badge-paper">卷面考核</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="margin-top:0;">🧭 零基础 11 天全局统筹复习策略（12/28 → 01/08）</div>
+      <div class="plan-grid">
+        <div class="plan-box">
+          <b>12/28 – 12/30（打牢上机地基）</b>
+          主攻 <strong>数据库</strong>（SQL 55题 + E-R 4套 + 规范化演算器 + 35错题）与 <strong>算法分析</strong>（主定理 + 0-1背包/LCS/哈夫曼 + 27大题框架）。
+        </div>
+        <div class="plan-box">
+          <b>12/31 – 01/02（攻克计组计算关）</b>
+          主攻 <strong>计算机组成原理</strong>（IEEE 754、原反补移溢出、Cache映射、参考10大题 + 120单选），每天穿插刷 30 分钟算法选择判断。
+        </div>
+        <div class="plan-box">
+          <b>01/03 – 01/04（卷面双科预热）</b>
+          每天半天打底 <strong>并行分布式</strong>（11章讲义 + Quorum/MapReduce/104题）与 <strong>计算机图形学</strong>（画线画圆 + 裁剪 + 齐次矩阵），另一半天保稳 1月6日三科。
+        </div>
+        <div class="plan-box">
+          <b>01/05（1月6日三科终极模考日）</b>
+          上午做 <strong>数据库</strong> 90分模考、下午做 <strong>算法</strong> 模拟卷、晚上做 <strong>计组</strong> 模拟卷，彻底清空三科错题本与记忆卡，早点休息保精力！
+        </div>
+        <div class="plan-box">
+          <b>01/06 晚 – 01/07（并行分布式冲刺）</b>
+          1月6日三科考完直接切 <strong>并行分布式</strong>：24张翻牌卡背熟关键词 + 刷完 104 题 + 做一遍 100 分闭卷模拟卷。
+        </div>
+        <div class="plan-box">
+          <b>01/07 晚 – 01/08 晨（图形学收官）</b>
+          1月7日考完直接切 <strong>计算机图形学</strong>：用实验室复盘画线/画圆/裁剪/绕定点旋转/ET-AEL 填表 + 24张记忆卡 + 闭卷模拟卷，圆满收官！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const COURSES = [
+      {
+        name: "1. 数据库原理与应用 A",
+        accent: "#2563eb",
+        time: "2027-01-06 09:00–11:00",
+        iso: "2027-01-06T09:00:00",
+        room: "雅安校区 10-B309 · 座位 15 · 上机考核",
+        href: "./db/index.html",
+        storeKey: "db_exam_2026_zero_basis_v1",
+        features: ["14节PPT(451页)", "规范化5算法演算器", "55道SQL训练营", "4套SVG E-R图", "35错题+102客观题", "90分钟模考"],
+        progressFn: (st) => {
+          if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
+          const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
+          const m = Object.values(st.mistakesOk || {}).filter(Boolean).length;
+          const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
+          return { pct: Math.round(((c + m + f) / 59) * 100), text: `章节 ${c}/8 · 错题 ${m}/35 · 记忆卡 ${f}/16` };
+        }
+      },
+      {
+        name: "2. 算法分析与设计",
+        accent: "#059669",
+        time: "2027-01-06 15:00–17:00",
+        iso: "2027-01-06T15:00:00",
+        room: "雅安校区 10-B307 · 座位 26 · 上机考核",
+        href: "./algo/index.html",
+        storeKey: "algo_exam_2027_v1",
+        features: ["8大白话专题+4 SVG", "主定理/背包/LCS/哈夫曼实验室", "220单选+148判断", "27道大题编程精讲", "24记忆卡+120分模考"],
+        progressFn: (st) => {
+          if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
+          const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
+          const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
+          const b = Object.values(st.bigDone || {}).filter(Boolean).length;
+          return { pct: Math.round(((c + f + b) / 59) * 100), text: `专题 ${c}/8 · 大题 ${b}/27 · 记忆卡 ${f}/24` };
+        }
+      },
+      {
+        name: "3. 计算机组成原理与系统结构",
+        accent: "#ea580c",
+        time: "2027-01-06 19:00–21:00",
+        iso: "2027-01-06T19:00:00",
+        room: "雅安校区 10-B303 · 座位 37 · 上机考核",
+        href: "./coa/index.html",
+        storeKey: "coa_exam_2027_v1",
+        features: ["7章+末课录音重点", "原反补移/IEEE754/Cache/扩展计算器", "6幅手绘SVG(含单总线)", "120核验单选+16计算大题", "28记忆卡+120分模考"],
+        progressFn: (st) => {
+          if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
+          const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
+          const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
+          const b = Object.values(st.bigDone || {}).filter(Boolean).length;
+          return { pct: Math.round(((c + f + b) / 51) * 100), text: `章节 ${c}/7 · 大题 ${b}/16 · 记忆卡 ${f}/28` };
+        }
+      },
+      {
+        name: "4. 并行分布式计算",
+        accent: "#0891b2",
+        time: "2027-01-07 15:00–17:00",
+        iso: "2027-01-07T15:00:00",
+        room: "雅安校区 10-A304 · 座位 125 · 卷面考核",
+        href: "./pdc/index.html",
+        storeKey: "pdc_exam_2027_v1",
+        features: ["18份PPTX(927页)全覆盖", "Dynamo Quorum/Paxos/MapReduce实验室", "16系统一键横评", "104客观+21主观官方题", "24记忆卡+闭卷模考"],
+        progressFn: (st) => {
+          if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
+          const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
+          const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
+          const o = Object.values(st.objOk || st.quizOk || {}).filter(Boolean).length;
+          return { pct: Math.min(100, Math.round(((c + f) / 35) * 100)), text: `章节 ${c}/11 · 记忆卡 ${f}/24` + (o ? ` · 已刷对 ${o}题` : "") };
+        }
+      },
+      {
+        name: "5. 计算机图形学",
+        accent: "#db2777",
+        time: "2027-01-08 09:00–11:00",
+        iso: "2027-01-08T09:00:00",
+        room: "雅安校区 10-A409 · 座位 121 · 卷面考核",
+        href: "./cg/index.html",
+        storeKey: "cg_exam_2027_v1",
+        features: ["11份PPT(473页)公式约定核清", "DDA/Bresenham/中点画圆网格演示", "Cohen-Sutherland/齐次矩阵/Bezier实验室", "75客观+16计算填表大题", "24记忆卡+闭卷模考"],
+        progressFn: (st) => {
+          if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
+          const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
+          const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
+          const b = Object.values(st.bigDone || {}).filter(Boolean).length;
+          return { pct: Math.min(100, Math.round(((c + f + b) / 47) * 100)), text: `章节 ${c}/7 · 大题 ${b}/16 · 记忆卡 ${f}/24` };
+        }
+      }
+    ];
+
+    function countdownLabel(iso) {
+      const diff = new Date(iso) - new Date();
+      if (diff <= 0) return "已开考 / 已结束";
+      const days = Math.floor(diff / 86400000);
+      const hrs = Math.floor((diff % 86400000) / 3600000);
+      return days > 0 ? `距开考 ${days} 天 ${hrs} 时` : `仅剩 ${hrs} 小时！`;
+    }
+
+    function renderCourses() {
+      const now = new Date();
+      document.getElementById("clock-pill").textContent =
+        `当前日期：${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+      document.getElementById("courses-grid").innerHTML = COURSES.map(c => {
+        let st = null;
+        try { st = JSON.parse(localStorage.getItem(c.storeKey) || "null"); } catch (e) {}
+        const pr = c.progressFn(st);
+        return `
+          <div class="course-card" style="--accent:${c.accent};">
+            <div class="cc-top">
+              <h2 class="cc-name">${c.name}</h2>
+              <span class="cc-cd">${countdownLabel(c.iso)}</span>
+            </div>
+            <div class="cc-meta">
+              <div>⏰ <strong>${c.time}</strong></div>
+              <div>📍 ${c.room}</div>
+            </div>
+            <div class="cc-features">
+              ${c.features.map(f => `<span class="chip">${f}</span>`).join("")}
+            </div>
+            <div>
+              <div class="prog-row"><span>${pr.text}</span><strong>${pr.pct}%</strong></div>
+              <div class="track"><div class="fill" style="width:${pr.pct}%"></div></div>
+            </div>
+            <a class="btn cc-btn" href="${c.href}">🚀 进入本科复习总站 →</a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === "dark" ? "" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("portal_2027_theme", next); } catch (e) {}
+    }
+
+    try {
+      if (localStorage.getItem("portal_2027_theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (e) {}
+    renderCourses();
+  </script>
+</body>
+</html>
