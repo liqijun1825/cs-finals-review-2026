@@ -276,6 +276,7 @@ let pracSession = {};
 
 function rebuildPracticeList() {
   if (pracFilter === "all") pracList = [...MCQ_120];
+  else if (pracFilter === "supplement") pracList = MCQ_120.filter(q => q.id > 120);
   else if (pracFilter === "wrong") pracList = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
   else if (pracFilter === "unmastered") pracList = MCQ_120.filter(q => !STATE.mcqOk[q.id]);
   else pracList = MCQ_120.filter(q => q.ch === pracFilter);
@@ -566,8 +567,8 @@ function buildSearchIndex() {
   }));
   MCQ_120.forEach(q => idx.push({
     type: "🔥 选择题 #" + q.id,
-    title: `[${q.ch}] ${q.q.slice(0, 46)}`,
-    text: q.q + " " + q.opts.join(" ") + " " + q.exp + " " + q.src,
+    title: `[${q.ch}] ${q.q.replace(/<[^>]+>/g, " ").slice(0, 46)}`,
+    text: q.q.replace(/<[^>]+>/g, " ") + " " + q.opts.join(" ") + " " + q.exp + " " + q.src,
     action: () => {
       pracFilter = "all";
       document.getElementById("prac-ch").value = "all";

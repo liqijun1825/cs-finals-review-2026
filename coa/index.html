@@ -25,7 +25,7 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
         <div class="overall-meta">
-          <span id="overall-detail">章节 0/7 · 大题 0/16 · 记忆卡 0/28</span>
+          <span id="overall-detail">章节 0/7 · 大题 0/16 · 卡 0/54 · 题 0/262</span>
         </div>
       </div>
 
@@ -39,8 +39,8 @@
         <button class="nav-item" data-view="problems">✏️ 16道计算大题全通关 (含官方10题)</button>
 
         <div class="nav-group">记忆与实战刷题</div>
-        <button class="nav-item" data-view="flash">🃏 28张简答与名词翻牌卡</button>
-        <button class="nav-item" data-view="practice">🔥 120道高频客观题刷题中心</button>
+        <button class="nav-item" data-view="flash">🃏 54张简答与名词翻牌卡</button>
+        <button class="nav-item" data-view="practice">🔥 262道高频客观题刷题中心</button>
         <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场</button>
       </nav>
 
@@ -78,7 +78,7 @@
                 <span class="exam-chip">📍 雅安校区 10-B303 · 座位 37（上机考核）</span>
                 <span class="exam-chip" id="countdown-chip">⏳ 距考约 9 天（2026-12-28 起冲刺）</span>
               </div>
-              <p>完整整合《计组复习参考最终版》、陈晓燕老师期末重点笔记、两段《最后一节课录音》压轴提示，以及 <strong>677 题选择题汇总库</strong>，全套拆成零基础大白话图解、4 合 1 步步演算实验室、16 道官方/拓展计算大题与全真模考。</p>
+              <p>完整整合《计组复习参考最终版》、陈晓燕老师期末重点笔记、两段《最后一节课录音》压轴提示，以及<strong>补充 26 道老师版精简必背简答、题库 A + 题库 B 与 677 题汇总去重核验后的 262 道客观题</strong>，全套拆成零基础大白话图解、4 合 1 步步演算实验室、16 道官方/拓展计算大题与全真模考。</p>
               <div class="hero-actions">
                 <button class="btn primary" onclick="goView('chapters', 0)">🚀 从第 1 章零基础入门</button>
                 <button class="btn soft" onclick="goView('lab')">🧮 打开 4合1 计组演算实验室</button>
@@ -87,8 +87,8 @@
             </div>
             <div class="hero-stats">
               <div class="stat-tile"><div class="stat-num">10+6</div><div class="stat-lbl">官方参考+拓展大题</div></div>
-              <div class="stat-tile"><div class="stat-num">120</div><div class="stat-lbl">道精选高频客观题</div></div>
-              <div class="stat-tile"><div class="stat-num">28</div><div class="stat-lbl">张简答名词记忆卡</div></div>
+              <div class="stat-tile"><div class="stat-num">262</div><div class="stat-lbl">道核验高频客观题</div></div>
+              <div class="stat-tile"><div class="stat-num">54</div><div class="stat-lbl">张简答(含26精简)</div></div>
               <div class="stat-tile"><div class="stat-num">4合1</div><div class="stat-lbl">交互式步步演算器</div></div>
             </div>
           </div>
@@ -118,7 +118,7 @@
               </div>
               <div class="mini-box">
                 <div class="mini-head">④ 选择题（约 40 题）</div>
-                <p>第 3 章（移位、一位乘、Booth、恢复余数、CLA、标志位）以及总线仲裁、中断/DMA 优先以选择题考查，刷透本站 120 题库即可稳拿 35+！</p>
+                <p>第 3 章（移位、一位乘、Booth、恢复余数、CLA、标志位）以及总线仲裁、中断/DMA 优先以选择题考查，刷透本站 262 题库（含最新补充题库 A+B 全量纠错版）即可稳拿 35+！</p>
               </div>
             </div>
           </div>
@@ -427,18 +427,19 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🃏 28 张核心简答题 &amp; 名词解释翻牌记忆卡</div>
-                <p class="muted" style="margin:2px 0 0;">完整覆盖《复习参考》第 1–7 章点名课后题 + 控存/主存 + 流水线冒险 + 陈老师笔记高频名词与简答。快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
+                <div class="card-title">🃏 54 张核心简答题 &amp; 名词解释翻牌记忆卡（含最新 26 道精简必背版）</div>
+                <p class="muted" style="margin:2px 0 0;">完整覆盖老师补充的 26 道一句话精简标准简答 + 《复习参考》点名详解 + 控存/主存 + 流水线冒险 + 陈老师笔记高频名词。快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
               </div>
               <div class="filter-row">
                 <select id="flash-cat" onchange="setFlashCat(this.value)">
-                  <option value="all">全部分类 (28)</option>
-                  <option value="官方点名简答">⭐ 官方复习参考点名简答</option>
-                  <option value="高频名词解释">📌 陈老师高频名词解释</option>
-                  <option value="存储与IO补充">💾 存储层次与总线 I/O</option>
+                  <option value="all">全部分类 (54)</option>
+                  <option value="补充·26道精简必背">⚡ 补充·老师26道精简必背简答 (26)</option>
+                  <option value="官方点名简答">⭐ 官方复习参考详解版 (22)</option>
+                  <option value="高频名词解释">📌 陈老师高频名词解释 (2)</option>
+                  <option value="存储与IO补充">💾 存储层次与总线 I/O (4)</option>
                 </select>
-                <button class="btn warn small" id="flash-todo-btn" onclick="toggleFlashTodo()">只看未掌握 (<span id="f-todo-cnt">28</span>)</button>
-                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/28</span>
+                <button class="btn warn small" id="flash-todo-btn" onclick="toggleFlashTodo()">只看未掌握 (<span id="f-todo-cnt">54</span>)</button>
+                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/54</span>
               </div>
             </div>
           </div>
@@ -455,22 +456,23 @@
           </div>
         </section>
 
-        <!-- VIEW 6: PRACTICE CENTER (120 MCQS) -->
+        <!-- VIEW 6: PRACTICE CENTER (262 MCQS) -->
         <section id="view-practice" class="view">
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🔥 120 道高频客观题刷题中心（源自 677 题真题汇总与参考讲义）</div>
-                <p class="muted" style="margin:2px 0 0;">每题均已人工核验答案与零基础白话解析，答错自动进入【专属错题本】并本地保存！</p>
+                <div class="card-title">🔥 262 道高频客观题刷题中心（原 120 题 + 补充题库 A/B 去重纠错 142 题）</div>
+                <p class="muted" style="margin:2px 0 0;">每题均已人工核验答案、修复原卷乱序/错标并配白话解析，答错自动进入【专属错题本】并保留你原有的刷题记录！</p>
               </div>
               <div class="filter-row">
-                <span class="pill good" id="prac-ok-pill">累计攻克 0/120</span>
+                <span class="pill good" id="prac-ok-pill">累计攻克 0/262</span>
                 <span class="tag bad" id="prac-wrong-pill">错题本 0 题</span>
               </div>
             </div>
             <div class="filter-row" style="margin-top:12px;">
               <select id="prac-ch" onchange="setPracticeFilter(this.value)">
-                <option value="all">全部 120 道精选客观题</option>
+                <option value="all">全部 262 道核验客观题</option>
+                <option value="supplement">✨ 仅刷最新补充题库 A+B (142题)</option>
                 <option value="第1章 概述与性能">第1章 概述与性能</option>
                 <option value="第2章 数据表示与校验">第2章 数据表示与校验</option>
                 <option value="第3章 运算方法与ALU">第3章 运算方法与ALU</option>
