@@ -37,7 +37,7 @@ const STUDY_PLANS = {
       tasks: [
         { id: "p5_d3_1", text: "精读「白话课堂」第 5 章大白话讲解与五大算法步骤", view: "chapters", param: 4 },
         { id: "p5_d3_2", text: "用「规范化演算器」逐个跑通全部 11 道预置课程原题，先手算再对步步过程", view: "lab" },
-        { id: "p5_d3_3", text: "在「刷题中心 → 15 道算法手算题」独立手算第 5–15 题并核对", view: "practice" }
+        { id: "p5_d3_3", text: "在「刷题中心 → 20 道算法手算题」独立手算第 5–20 题（1NF–BCNF 全套通关）并核对", view: "practice" }
       ]
     },
     {
@@ -158,6 +158,58 @@ const SVG_NF_LAYERS = `
   <rect x="535" y="15" width="192" height="82" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="631" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#14532d">BCNF</text><text x="631" y="68" text-anchor="middle" font-size="11" fill="#166534">每条非平凡依赖的左部</text><text x="631" y="84" text-anchor="middle" font-size="11" fill="#166534">都必须包含候选码(超码)</text>
 </svg>`;
 
+const SVG_NF_DECISION = `
+<svg viewBox="0 0 780 330" width="760" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="nf-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <!-- Step 1 -->
+  <rect x="190" y="10" width="400" height="48" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="390" y="31" text-anchor="middle" font-size="13" font-weight="800" fill="#4c1d95">第 1 步：用 L/R/LR/N 找出【全部候选码】</text>
+  <text x="390" y="49" text-anchor="middle" font-size="11.5" fill="#5b21b6">列出【主属性】（在任一候选码中）与【非主属性】（不在任何候选码中）</text>
+  <line x1="390" y1="58" x2="390" y2="82" stroke="#475569" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+
+  <!-- Step 2: Check 2NF -->
+  <rect x="150" y="84" width="480" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="390" y="105" text-anchor="middle" font-size="13" font-weight="800" fill="#78350f">第 2 关（查 2NF）：有【非主属性】只靠候选码一部分就能推出吗？</text>
+  <text x="390" y="123" text-anchor="middle" font-size="11.5" fill="#92400e">（速判：无非主属性 或 所有候选码都是单属性 ⇒ 必无部分依赖，直接过！）</text>
+  <line x1="630" y1="109" x2="672" y2="109" stroke="#dc2626" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+  <text x="650" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">有</text>
+  <rect x="676" y="89" width="92" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="722" y="114" text-anchor="middle" font-size="13.5" font-weight="900" fill="#991b1b">止步 1NF</text>
+  <line x1="390" y1="134" x2="390" y2="160" stroke="#16a34a" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+  <text x="418" y="151" font-size="11" font-weight="800" fill="#16a34a">没有 → 通过 2NF</text>
+
+  <!-- Step 3: Check 3NF -->
+  <rect x="150" y="162" width="480" height="50" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="390" y="183" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">第 3 关（查 3NF）：有非平凡依赖 X→A，左部 X 不是超码 且 右部 A 是非主属性吗？</text>
+  <text x="390" y="201" text-anchor="middle" font-size="11.5" fill="#1d4ed8">（人话：有没有非主属性通过“非码中间商”间接推出？无非主属性直接过！）</text>
+  <line x1="630" y1="187" x2="672" y2="187" stroke="#d97706" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+  <text x="650" y="180" text-anchor="middle" font-size="11" font-weight="800" fill="#d97706">有</text>
+  <rect x="676" y="167" width="92" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="722" y="192" text-anchor="middle" font-size="13.5" font-weight="900" fill="#92400e">止步 2NF</text>
+  <line x1="390" y1="212" x2="390" y2="238" stroke="#16a34a" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+  <text x="418" y="229" font-size="11" font-weight="800" fill="#16a34a">没有 → 通过 3NF</text>
+
+  <!-- Step 4: Check BCNF -->
+  <rect x="150" y="240" width="480" height="50" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="390" y="261" text-anchor="middle" font-size="13" font-weight="800" fill="#14532d">第 4 关（查 BCNF）：存在非平凡依赖 X→A，左部 X 不是超码（不含任一候选码）吗？</text>
+  <text x="390" y="279" text-anchor="middle" font-size="11.5" fill="#166534">（人话：哪怕 A 是主属性，左部 X 也必须是超码！一条不过就掉回 3NF！）</text>
+  <line x1="630" y1="265" x2="672" y2="265" stroke="#2563eb" stroke-width="1.8" marker-end="url(#nf-arr)"/>
+  <text x="650" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">有</text>
+  <rect x="676" y="245" width="92" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="722" y="270" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1e3a8a">止步 3NF</text>
+
+  <line x1="150" y1="265" x2="108" y2="265" stroke="#16a34a" stroke-width="2" marker-end="url(#nf-arr)"/>
+  <text x="129" y="258" text-anchor="middle" font-size="11" font-weight="800" fill="#16a34a">没有</text>
+  <rect x="12" y="245" width="92" height="40" rx="8" fill="#16a34a" stroke="#15803d" stroke-width="2"/>
+  <text x="58" y="270" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">🏆 BCNF</text>
+
+  <text x="390" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">★ 黄金铁律：所有关口必须【先找全候选码】！漏掉一个候选码就会把主属性错当非主属性，导致整题判错！</text>
+</svg>`;
+
 // ========== CHAPTERS DATA (ALL 7 CHAPTERS + HADOOP) ==========
 const CHAPTERS = [
   {
@@ -269,9 +321,27 @@ const CHAPTERS = [
             <tr><td>除运算</td><td><code>R(X,Y) ÷ S(Y,Z)</code></td><td>查“拿了全勤奖 / 包含全部”的对象</td><td><b>30秒像集法</b>：找 S 中全部 Y 值，看 R 里哪个 X 集齐了所有 Y！</td></tr>
           </tbody>
         </table>
-        <div class="pitfall-box"><strong>🚫 写关系代数最易踩的 2 个错：</strong><br/>
-        1. 查“<strong>不学</strong>1号课的学生”<strong>严禁写</strong> <code>σ_{课号≠'1'}</code>！必须用<strong>差运算</strong>：<code>Π_姓名(ST) - Π_姓名(σ_{课号='1'}(SC ⋈ ST))</code>。<br/>
+        <div class="pitfall-box"><strong>🚫 写关系代数最易踩的 2 个错（零基础反例秒懂！）：</strong><br/>
+        1. 查“<strong>不学</strong>1号课的学生”<strong>严禁写</strong> <code>σ_{课号≠'1'}</code>！<br/>
+        &nbsp;&nbsp;&nbsp;<strong>举个 2 行反例秒懂：</strong>假设张三同时选了 <code>(张三, 1号课)</code> 和 <code>(张三, 2号课)</code>。如果你用 <code>课号≠'1'</code>，系统只会删掉第一行，把 <code>(张三, 2号课)</code> 留了下来——结果张三这个明明学了 1 号课的人被误报成“没学 1 号课”！<strong>唯一正解是用差运算</strong>：所有学生 − 学过 1 号课的学生 ＝ <code>Π_姓名(ST) - Π_姓名(σ_{课号='1'}(SC ⋈ ST))</code>。<br/>
         2. 投影在前把后面要筛的列砍掉了（如 <code>σ_{系='IS'}(Π_{学号,姓名}(ST))</code>）是错的，必须<strong>先选择、后投影</strong>！</div>
+        <details class="fold">
+          <summary>🎯 零基础手把手：30 秒彻底学会最难的「除运算 (÷)」（配实表演算）</summary>
+          <p><strong>大白话记忆：</strong>除法 <code>R(X, Y) ÷ S(Y)</code> 就是查“<strong>谁集齐了 S 表里的全部卡（全勤奖）</strong>”！只需 3 步：</p>
+          <ol>
+            <li><strong>先看除数 S 的公共列 Y 有哪些值</strong>：例如 <code>S</code> 里有 <code>{C1, C2}</code> 两门必修课。</li>
+            <li><strong>把被除数 R 按 X 分组，写出每个 X 的“像集”（也就是它拥有哪些 Y）</strong>：
+              <div class="mini-rel-wrap">
+                <div class="mini-rel-box"><div class="mini-rel-cap">选课表 R(学号, 课号)</div><table class="mini-rel"><thead><tr><th>学号</th><th>课号</th></tr></thead><tbody><tr><td>S1</td><td>C1</td></tr><tr><td>S1</td><td>C2</td></tr><tr><td>S1</td><td>C3</td></tr><tr><td>S2</td><td>C1</td></tr><tr><td>S3</td><td>C1</td></tr><tr><td>S3</td><td>C2</td></tr></tbody></table></div>
+                <div class="mini-rel-box"><div class="mini-rel-cap">必修课表 S(课号)</div><table class="mini-rel"><thead><tr><th>课号</th></tr></thead><tbody><tr><td>C1</td></tr><tr><td>C2</td></tr></tbody></table></div>
+              </div>
+              • <code>S1</code> 的像集 = <code>{C1, C2, C3}</code>（包含了 S 的 <code>{C1, C2}</code> ✅ 保留！）<br/>
+              • <code>S2</code> 的像集 = <code>{C1}</code>（缺了 C2 ❌ 淘汰！）<br/>
+              • <code>S3</code> 的像集 = <code>{C1, C2}</code>（包含了 S 的 <code>{C1, C2}</code> ✅ 保留！）
+            </li>
+            <li><strong>结果只留 X 列</strong>：<code>R ÷ S = { S1, S3 }</code>！（注意：结果里<strong>不再出现</strong>公共列 Y，且有多余的 C3 不影响入选！）</li>
+          </ol>
+        </details>
         <details class="fold">
           <summary>📝 展开：线下第 3 课 P37 除法校验 ＋ 作业 2-2 全部 16 道大题标准解答</summary>
           <p><strong>【线下第3课 P37】</strong> <code>R(班级, 活动) ÷ S(活动, 类型, 限额)</code>：<code>Π_活动(S) = {A1, A2, A3}</code>，集齐全部 3 项的班级是 <strong><code>{C1, C4}</code></strong>（两者都参加了 A1、A2、A3）。</p>
@@ -332,6 +402,18 @@ FROM   主表
             <tr><td><b>相关子查询</b></td><td>子查询引用父表列，执行次数由<b>父查询表元组数</b>决定；<code>EXISTS</code> 测是否非空</td><td>❌ 以为跟子查询表行数相等</td></tr>
           </tbody>
         </table>
+        <details class="fold">
+          <summary>🎯 零基础必看：SQL 内部真实执行顺序 &amp; 相关子查询/EXISTS 逐行模拟</summary>
+          <p><strong>1. 为什么 WHERE 里不能写 COUNT/AVG，而 HAVING 可以？看真实执行顺序：</strong></p>
+          <div class="tip-box"><code>① FROM / JOIN</code>（先找表并拼表） → <code>② WHERE</code>（趁还没分组，先把不合条件的单行踢掉） → <code>③ GROUP BY</code>（按某列分堆） → <code>④ 聚合计算 &amp; HAVING</code>（算完每堆的 COUNT/AVG，再踢掉不合条件的堆） → <code>⑤ SELECT</code>（挑要显示的列/起别名） → <code>⑥ ORDER BY</code>（排序） → <code>⑦ LIMIT</code>（截前几行）。<br/>
+          💡 <strong>一秒想通：</strong>执行到 <code>② WHERE</code> 时还没分组算总数，所以 WHERE 里绝对不能写 <code>COUNT(*)>5</code>；而 <code>HAVING</code> 在分组之后执行，专门筛统计值！</div>
+          <p><strong>2. 最怕的「相关子查询 &amp; EXISTS」怎么读懂？（想象成 C 语言的嵌套 for 循环！）</strong></p>
+          <pre class="code-block"><code>-- 查“工资高于本部门平均工资”的员工
+SELECT e1.姓名, e1.工资 FROM 员工 e1
+WHERE e1.工资 > (SELECT AVG(e2.工资) FROM 员工 e2 WHERE e2.部门号 = e1.部门号);</code></pre>
+          <p><strong>逐行模拟：</strong>外层循环先拎出第 1 名员工 <code>e1 = (张三, 研发部, 9000)</code> → 把 <code>e1.部门号='研发部'</code> 塞进括号里算出研发部平均工资（比如 8000）→ 判断 <code>9000 &gt; 8000</code> 为真，保留张三！接着拎出第 2 名员工重跑一次内层……所以<strong>相关子查询的执行次数 ＝ 外层（父查询）表的行数</strong>！<br/>
+          而 <code>EXISTS (子查询)</code> 更简单：只问括号里“<strong>能不能查出至少 1 行</strong>”——能查出就返回真（保留外层当前行），查不出（空集合）就返回假！</p>
+        </details>
       </div>
 
       <div class="card">
@@ -396,51 +478,226 @@ DROP VIEW ST_M;</code></pre>
             <tr><td><code>UPDATE</code></td><td>✅ 合法</td><td>✅ 合法（两者均可用）</td></tr>
           </tbody>
         </table>
+        <details class="fold">
+          <summary>🎯 零基础必看：SQL 内部真实执行顺序 &amp; 相关子查询/EXISTS 逐行模拟</summary>
+          <p><strong>1. 为什么 WHERE 里不能写 COUNT/AVG，而 HAVING 可以？看真实执行顺序：</strong></p>
+          <div class="tip-box"><code>① FROM / JOIN</code>（先找表并拼表） → <code>② WHERE</code>（趁还没分组，先把不合条件的单行踢掉） → <code>③ GROUP BY</code>（按某列分堆） → <code>④ 聚合计算 &amp; HAVING</code>（算完每堆的 COUNT/AVG，再踢掉不合条件的堆） → <code>⑤ SELECT</code>（挑要显示的列/起别名） → <code>⑥ ORDER BY</code>（排序） → <code>⑦ LIMIT</code>（截前几行）。<br/>
+          💡 <strong>一秒想通：</strong>执行到 <code>② WHERE</code> 时还没分组算总数，所以 WHERE 里绝对不能写 <code>COUNT(*)>5</code>；而 <code>HAVING</code> 在分组之后执行，专门筛统计值！</div>
+          <p><strong>2. 最怕的「相关子查询 &amp; EXISTS」怎么读懂？（想象成 C 语言的嵌套 for 循环！）</strong></p>
+          <pre class="code-block"><code>-- 查“工资高于本部门平均工资”的员工
+SELECT e1.姓名, e1.工资 FROM 员工 e1
+WHERE e1.工资 > (SELECT AVG(e2.工资) FROM 员工 e2 WHERE e2.部门号 = e1.部门号);</code></pre>
+          <p><strong>逐行模拟：</strong>外层循环先拎出第 1 名员工 <code>e1 = (张三, 研发部, 9000)</code> → 把 <code>e1.部门号='研发部'</code> 塞进括号里算出研发部平均工资（比如 8000）→ 判断 <code>9000 &gt; 8000</code> 为真，保留张三！接着拎出第 2 名员工重跑一次内层……所以<strong>相关子查询的执行次数 ＝ 外层（父查询）表的行数</strong>！<br/>
+          而 <code>EXISTS (子查询)</code> 更简单：只问括号里“<strong>能不能查出至少 1 行</strong>”——能查出就返回真（保留外层当前行），查不出（空集合）就返回假！</p>
+        </details>
       </div>`
   },
   {
-    id: "ch5", short: "第5章 规范化算法", title: "第五章：关系数据库设计理论（第 10–13 课 ＋ 5.0 学习要点）",
-    keywords: "冗余 插入异常 删除异常 更新异常 函数依赖 多值依赖 连接依赖 决定因子 依赖因子 平凡 完全 部分 传递 Armstrong 自反 增广 传递 合并 分解 伪传递 复合 属性集闭包 最小函数依赖集 Fmin 候选码 L R LR N 1NF 2NF 3NF BCNF 模式分解 无损连接 追赶法 Chase 保持函数依赖 作业5-2",
+    id: "ch5", short: "第5章 规范化与1NF–BCNF", title: "第五章：关系规范化理论（零基础保姆级吃透 1NF → 2NF → 3NF → BCNF）",
+    keywords: "冗余 插入异常 删除异常 更新异常 函数依赖 多值依赖 连接依赖 决定因子 依赖因子 平凡 完全 部分 传递 Armstrong 自反 增广 传递 合并 分解 伪传递 复合 属性集闭包 最小函数依赖集 Fmin 候选码 主属性 非主属性 超码 L R LR N 1NF 2NF 3NF BCNF 模式分解 无损连接 追赶法 Chase 保持函数依赖 作业5-2",
     body: `
-      <div class="analogy-box"><strong>💡 零基础秒懂“为什么要规范化”：</strong>如果你把学生、学院、系主任、选课成绩全塞进一张大表里，就会出现<strong>数据冗余</strong>（同一系主任重复存几千次）和<strong>三大异常</strong>（新学院没学生就插不进=插入异常；全系学生退学连学院信息都没了=删除异常；换系主任要改几千行=更新异常）。<strong>规范化就是把大烂表科学拆成几张好小表！</strong></div>
+      <div class="analogy-box"><strong>💡 零基础一分钟明白：为什么要学“范式（1NF–BCNF）”？</strong><br/>
+      想象你是一个完全没学过数据库的新手，随手建了一张 Excel「教务超级大表」，把<strong>学生、课号、成绩、学院、院长</strong>全塞在一张表里。用不了三天就会原地爆炸——出现<strong>四大灾难</strong>：<br/>
+      ① <strong>数据冗余</strong>：计算机学院有 500 名学生，院长“王教授”的名字就得重复存 500 遍；<br/>
+      ② <strong>插入异常</strong>：学校刚成立“人工智能学院”，还没招到学生，因为学号（主码）不能为空，学院信息根本<strong>插不进去</strong>；<br/>
+      ③ <strong>删除异常</strong>：某冷门专业最后 1 名学生退学了，删掉这行后，该专业和院长信息也<strong>连带人间蒸发</strong>；<br/>
+      ④ <strong>更新异常</strong>：院长换人了，你得把 500 行全改一遍，漏改一行数据库就自相矛盾！<br/>
+      👉 <strong>范式（1NF → 2NF → 3NF → BCNF）就是一套越来越严格的“体检标准”：把一张有毛病的大烂表，科学拆成几张干净的小表！</strong></div>
 
       <div class="card">
-        <div class="card-title">1. 函数依赖与 Armstrong 公理系统</div>
+        <div class="card-title">0. 零基础前哨站：先用人话秒懂 6 个核心术语（看不懂术语后面全白学！）</div>
+        <table class="nice-table">
+          <thead><tr><th>术语</th><th>符号 / 定义</th><th>零基础人话翻译 &amp; 例子</th></tr></thead>
+          <tbody>
+            <tr><td><b>函数依赖</b></td><td><code>X → Y</code><br/>（X 决定因子，Y 依赖因子）</td><td><b>“只要我知道 X，就能唯一锁死 Y！”</b><br/>例：<code>学号 → 姓名</code>（知道学号就能唯一确定姓名）；反过来 <code>姓名 ↛ 学号</code>（因为可能有重名！）。<br/>★ 口诀：若 X 与 Y 是 <b>1:n</b> 联系，必是<b>多端决定一端</b> <code>Y → X</code>（如多学生属 1 班 ⇒ <code>学号 → 班号</code>）。</td></tr>
+            <tr><td><b>平凡 vs 非平凡</b></td><td><code>Y ⊆ X</code> 为平凡<br/><code>Y ⊈ X</code> 为非平凡</td><td><b>废话 vs 干货！</b><br/><code>(学号,课号) → 学号</code> 是废话（知道了两样当然知道其中一样＝平凡，判范式时直接忽略！）；<code>(学号,课号) → 成绩</code> 才是干货（非平凡）。</td></tr>
+            <tr><td><b>超码 vs 候选码</b></td><td>超码：<code>X⁺ = U</code><br/>候选码：<b>最小</b>超码</td><td><b>超码</b>＝能唯一找出某一行的一堆列，哪怕夹带废话列（如 <code>(学号, 姓名)</code> 也能唯一锁人，但“姓名”多余）。<br/><b>候选码</b>＝把多余列全踢掉后，<b>一个都不能少</b>的“最小身份证”（如 <code>学号</code>）。一张表可有<b>多个候选码</b>！</td></tr>
+            <tr><td><b>主属性 vs 非主属性</b></td><td><b>★ 考试头号大坑！</b></td><td><b>主属性</b>＝只要出现在<b>任意一个</b>候选码里的列都算！（不是只有主键里的才算！）<br/><b>非主属性</b>＝在所有候选码里都找不到它的“局外人”。<br/>例：若候选码有 <code>AB</code> 和 <code>BC</code>，则 <code>A,B,C</code> 全是主属性，只有 <code>D</code> 是非主属性！</td></tr>
+            <tr><td><b>完全 vs 部分依赖</b></td><td><code>X →f Y</code>（完全）<br/><code>X →p Y</code>（部分）</td><td>想象一个<b>双人密码箱 <code>(学号, 课号)</code></b>：<br/>• 查<b>成绩</b>必须同时给出学号和课号才行 ⇒ <b>完全函数依赖</b>；<br/>• 查<b>姓名</b>只靠“学号”一个人就够了，“课号”纯属打酱油 ⇒ <b>部分函数依赖</b>！（只有<b>多属性复合码</b>才可能产生部分依赖！）</td></tr>
+            <tr><td><b>传递函数依赖</b></td><td><code>X → Y, Y → Z</code><br/>(Y ⊈ X, Z ⊈ Y, Y ↛ X)</td><td><b>“中间商赚差价！”</b><br/><code>学号 → 学院 → 院长</code>：学号先推出非码中间商“学院”，学院再推出“院长”（且学院推不回学号），这就是院长<b>传递依赖</b>于学号！</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">1. 一张「选课大烂表」打怪升级全实录：亲眼看懂 1NF → 2NF → 3NF → BCNF！</div>
+        <div class="svg-box">${SVG_NF_LAYERS}</div>
+
+        <div class="step-card">
+          <div class="step-title">🔴 第 1 关：非 1NF → 1NF（消除“套娃单元格”，每格只能放 1 个原子值）</div>
+          <p>如果一张表的“所选课程”格子里同时填着 <code>数据库, 算法</code>（还能再拆），那它连 1NF 都不满足。把每门课拆成独立一行，保证<strong>每个属性不可再分</strong>，就达到了 <strong>1NF</strong>：</p>
+          <div class="mini-rel-wrap">
+            <div class="mini-rel-box" style="flex:1;"><div class="mini-rel-cap">当前处于【1NF】的选课大烂表（候选码 = (学号, 课号)）</div>
+              <table class="mini-rel" style="width:100%;">
+                <thead><tr><th><u>学号</u></th><th><u>课号</u></th><th>成绩</th><th>姓名</th><th>学院</th><th>院长</th></tr></thead>
+                <tbody>
+                  <tr><td>S1</td><td>C1</td><td>90</td><td>张三</td><td>计科</td><td>王教授</td></tr>
+                  <tr><td>S1</td><td>C2</td><td>85</td><td>张三</td><td>计科</td><td>王教授</td></tr>
+                  <tr><td>S2</td><td>C1</td><td>78</td><td>李四</td><td>计科</td><td>王教授</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="pitfall-box"><strong>🔍 为什么它卡死在 1NF（进不了 2NF）？</strong><br/>
+          它的候选码是 <code>(学号, 课号)</code>，非主属性是 <code>{成绩, 姓名, 学院, 院长}</code>。看出来了吗？<code>姓名、学院、院长</code> 根本不需要“课号”，光凭 <strong><code>学号</code></strong> 就能唯一确定！这就是<strong>非主属性对复合码的【部分函数依赖】</strong>，导致张三选几门课，他的姓名和学院就要重复存几遍！</div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">🟠 第 2 关：1NF → 2NF（踢掉“部分依赖”！把只靠部分码就能确定的列拎出去单建一表）</div>
+          <p>把依赖完整码的 <code>(学号, 课号, 成绩)</code> 留在一张表，把只依赖 <code>学号</code> 的列拆成另一张表 ⇒ <strong>升级到 2NF！</strong></p>
+          <div class="mini-rel-wrap">
+            <div class="mini-rel-box"><div class="mini-rel-cap">表1：选课(<u>学号</u>, <u>课号</u>, 成绩) → 已达 BCNF！</div>
+              <table class="mini-rel"><thead><tr><th><u>学号</u></th><th><u>课号</u></th><th>成绩</th></tr></thead><tbody><tr><td>S1</td><td>C1</td><td>90</td></tr><tr><td>S1</td><td>C2</td><td>85</td></tr><tr><td>S2</td><td>C1</td><td>78</td></tr></tbody></table>
+            </div>
+            <div class="mini-rel-box"><div class="mini-rel-cap">表2：学生学院表(<u>学号</u>, 姓名, 学院, 院长) → 卡在 2NF！</div>
+              <table class="mini-rel"><thead><tr><th><u>学号</u></th><th>姓名</th><th>学院</th><th>院长</th></tr></thead><tbody><tr><td>S1</td><td>张三</td><td>计科</td><td>王教授</td></tr><tr><td>S2</td><td>李四</td><td>计科</td><td>王教授</td></tr></tbody></table>
+            </div>
+          </div>
+          <div class="pitfall-box"><strong>🔍 为什么“表 2”已经没有部分依赖了，却还卡在 2NF（进不了 3NF）？</strong><br/>
+          表 2 候选码是单属性 <code>学号</code>（单属性不可能再拆一半，所以必过 2NF！）。但你看最后两列：张三和李四都在计科，“王教授”还是重复存着！因为存在中间商链条：<strong><code>学号 → 学院 → 院长</code></strong>（<code>学院</code> 不是码却决定了非主属性 <code>院长</code>），这就是<strong>非主属性对码的【传递函数依赖】</strong>！</div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">🔵 第 3 关：2NF → 3NF（干掉“中间商”传递依赖！把 <code>学院 → 院长</code> 拆成独立表）</div>
+          <p>把表 2 拆成 <strong><code>学生(<u>学号</u>, 姓名, 学院)</code></strong> 和 <strong><code>学院(<u>学院</u>, 院长)</code></strong>，所有非主属性都直接、完全依赖主码，不绕弯路 ⇒ <strong>全部升级到 3NF！</strong>（日常 90% 的工程建表到 3NF 就很舒服了！）</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-title">🟢 第 4 关（终极 Boss！）：3NF → BCNF（为什么“没有非主属性、已是 3NF”还可能不合格？）</div>
+          <p><strong>零基础最困惑的问题来了：</strong>既然 2NF 和 3NF 都是盯着“非主属性”查的，那如果一张表<strong>压根没有非主属性（全都是主属性）</strong>，它不就已经是 3NF 了吗？怎么还会有毛病？看下面这张经典神表 <strong><code>STC(学号S, 老师T, 课号C)</code></strong>：</p>
+          <ul>
+            <li>业务规则：① <strong>每个老师只教一门课</strong> ⇒ <code>T → C</code>；② <strong>每个学生选某门课只跟一位老师</strong> ⇒ <code>(S, C) → T</code>。</li>
+            <li>找候选码：<code>(S, C)⁺ = STC</code>，<code>(S, T)⁺ = STC</code> ⇒ 有两个候选码 <strong><code>SC</code> 和 <code>ST</code></strong>！</li>
+            <li>看主属性：<code>S, T, C</code> <strong>全都是主属性</strong>（非主属性 = ∅ 空集！），所以它<strong>自动满足 2NF 和 3NF</strong>！</li>
+          </ul>
+          <div class="mini-rel-wrap">
+            <div class="mini-rel-box"><div class="mini-rel-cap">表 STC(S, T, C) —— 已是 3NF，但仍不是 BCNF！</div>
+              <table class="mini-rel"><thead><tr><th>学号 S</th><th>老师 T</th><th>课号 C</th></tr></thead><tbody><tr><td>S1</td><td>潘老师</td><td>数据库</td></tr><tr><td>S2</td><td>潘老师</td><td>数据库</td></tr><tr><td>S3</td><td>潘老师</td><td>数据库</td></tr></tbody></table>
+            </div>
+          </div>
+          <div class="pitfall-box"><strong>💥 亲眼看见 3NF 的残留毛病：</strong><br/>
+          “潘老师教数据库”这条事实仍然随着选课人数重复存了 N 遍！新来一位李老师教“算法”但还没学生选课 → <code>S</code> 不能为空，<strong>插不进去</strong>；最后一名学生退课 → “潘老师教数据库”<strong>被删丢了</strong>！<br/>
+          <strong>病根在哪？</strong>看函数依赖 <code>T → C</code>：虽然右部 <code>C</code> 是主属性（所以 3NF 放过它了），但左部 <strong><code>T</code> 不是超码</strong>（光靠“潘老师”决定不了整个学生选课行），也就是<strong>主属性对非超码产生了依赖</strong>！</div>
+          <div class="tip-box"><strong>🏆 BCNF 的终极铁律（就一句话，比 2NF/3NF 还好背！）：</strong><br/>
+          <strong>表中每一条非平凡函数依赖 <code>X → Y</code>，它的决定因素（左部 <code>X</code>）都必须包含某个候选码（即 <code>X</code> 必须是超码）！</strong><br/>
+          把 <code>T → C</code> 拆成 <strong><code>R1(<u>老师T</u>, 课号C)</code></strong> 和 <strong><code>R2(<u>学号S</u>, <u>老师T</u>)</code></strong>，两张表就都满足 BCNF 了！<br/>
+          （⚡ 顺便记住一道超级考点：拆完后 <code>(S, C) → T</code> 在两张小表里都找不到了——这就是课本说<strong>“分解到 BCNF 可以无损连接，但不一定保持函数依赖”</strong>的活生生证据！）</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. 零基础考场“四步傻瓜式判范式流程图” ＋ 4 条秒杀定律</div>
+        <div class="svg-box">${SVG_NF_DECISION}</div>
+        <div class="grid-2">
+          <div class="mini-box">
+            <div class="mini-head">🧭 L / R / LR / N 找全候选码（绝不漏码！）</div>
+            <p>把每条非平凡依赖的左右两边扫一遍，把所有属性分进 4 个筐：<br/>
+            • <b>L 类</b>（只在箭头左边）：谁也推不出它 ⇒ <b>每个候选码必含！</b><br/>
+            • <b>N 类</b>（左右都没出现）：谁也推不出它 ⇒ <b>每个候选码必含！</b><br/>
+            • <b>R 类</b>（只在箭头右边）：只能被推不能推人 ⇒ <b>绝不在任何候选码里！</b><br/>
+            • <b>LR 类</b>（左右都有）：看情况轮流补进 <code>X₀ = L ∪ N</code> 里试闭包！<br/>
+            <b>步骤：</b>先算 <code>(L∪N)⁺</code>，如果等于全集 U ⇒ 它就是唯一候选码！若不够 U，先逐个补 <b>1 个</b> LR 试，再补 2 个……（一旦某组合已是候选码，包含它的更大组合就不用再试！）。</p>
+          </div>
+          <div class="mini-box">
+            <div class="mini-head">⚡ 考场 4 条保命秒杀定律（做选择判断快人一步）</div>
+            <p>1. <b>全单属性码必 ≥ 2NF</b>：如果每个候选码都只有 1 个字母（如码为 <code>A</code> 或 <code>A, B</code>），根本不存在“码的一部分”，直接跳过 2NF！<br/>
+            2. <b>全主属性必 ≥ 3NF</b>：如果非主属性为空（所有字母都在某个候选码里），直接跳过 2NF 和 3NF，答案只在 <b>3NF / BCNF</b> 二选一！<br/>
+            3. <b>二元表必是 BCNF</b>：只有 2 个属性且满足 1NF 的表 <code>R(A,B)</code>，100% 一定是 BCNF！<br/>
+            4. <b>3NF 万能等价判法</b>：扫每条非平凡 <code>X→A</code>，只要满足 <b>「X 是超码」或「A 是主属性」</b> 之一，就是 3NF！BCNF 则是把后半句砍掉，只留 <b>「X 是超码」</b>！</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">3. 6 道覆盖全部考试套路的「1NF–BCNF 逐题保姆级拆解」（点按钮一键进演算器！）</div>
+        <p class="muted">把下面这 6 种题型全看懂，期末考不管怎么换字母，你都能 30 秒精准出答案！</p>
+
+        <details class="fold" open>
+          <summary>📌 题型 1（止步 1NF · 隐身 N 类属性坑）：R(A,B,C,D), F = { A→C, A→D }</summary>
+          <p><strong>Step 1 找候选码：</strong>扫 F 的左右部：<code>L = {A}</code>，<code>R = {C,D}</code>，<code>LR = ∅</code>，注意 <strong><code>B</code> 根本没出现在 F 里，所以 <code>N = {B}</code>！</strong><br/>
+          必选集 <code>X₀ = L ∪ N = AB</code>。算闭包 <code>(AB)⁺ = ABCD = U</code> ⇒ <strong>唯一候选码 = <code>AB</code></strong>！（千万别忘掉隐身的 B 而错把 A 当成码！）<br/>
+          <strong>Step 2 分主/非主属性：</strong>主属性 <code>{A, B}</code>，非主属性 <code>{C, D}</code>。<br/>
+          <strong>Step 3 逐关判定：</strong>查 2NF —— 候选码是复合码 <code>AB</code>，但非主属性 <code>C, D</code> 只靠 <code>AB</code> 的一半（真子集 <code>A</code>）就能推出（<code>A→C, A→D</code>），存在<strong>部分函数依赖</strong> ⇒ <strong>直接止步 1NF！</strong><br/>
+          <strong>拆到 2NF/BCNF：</strong>把部分依赖单独建表 ⇒ <code>R1(<u>A</u>, C, D)</code> + <code>R2(<u>A, B</u>)</code>。
+          <button class="btn small soft" style="margin-left:8px;" onclick='sendToLab({u:"ABCD",f:"A->C, A->D",x:"AB"})'>🧮 送入演算器验证</button></p>
+        </details>
+
+        <details class="fold">
+          <summary>📌 题型 2（止步 2NF · 经典 5 属性排课表）：A(C,T,H,R,S), F = { C→T, HR→C, HT→R, HS→R }</summary>
+          <p><strong>Step 1 找候选码：</strong>扫 F：只在左部 <code>L = {H, S}</code>；只在右部 <code>R = ∅</code>；左右都有 <code>LR = {C, T, R}</code>。<br/>
+          算必选集闭包 <code>(HS)⁺</code>：初始 <code>HS</code> → 用 <code>HS→R</code> 得 <code>HSR</code> → 用 <code>HR→C</code> 得 <code>HSRC</code> → 用 <code>C→T</code> 得 <code>HSRCT = U</code>！<br/>
+          ⇒ <strong>唯一候选码 = <code>HS</code></strong>！<br/>
+          <strong>Step 2 分主/非主属性：</strong>主属性 <code>{H, S}</code>，非主属性 <code>{C, T, R}</code>。<br/>
+          <strong>Step 3 逐关判定：</strong><br/>
+          • 查 2NF：检查 <code>HS</code> 的真子集 <code>H⁺ = {H}</code>、<code>S⁺ = {S}</code>，谁也推不出任何非主属性 ⇒ <strong>无部分依赖，通过 2NF！</strong><br/>
+          • 查 3NF：看 <code>C → T</code> —— 左部 <code>C</code> 不是超码（不含 HS），且右部 <code>T</code> 是非主属性（存在传递链 <code>HS → C → T</code>）⇒ <strong>不满足 3NF，最高止步 2NF！</strong>
+          <button class="btn small soft" style="margin-left:8px;" onclick='sendToLab({u:"CTHRS",f:"C->T, HR->C, HT->R, HS->R",x:"HS"})'>🧮 送入演算器验证</button></p>
+        </details>
+
+        <details class="fold">
+          <summary>📌 题型 3（止步 3NF · 最高频“全主属性”陷阱！）：R(A,B,C), F = { AB→C, B→C, AC→B }</summary>
+          <p><strong>⚠️ 零基础 90% 会踩的坑：</strong>一眼看到 <code>AB→C</code> 和 <code>B→C</code>，以为“C 部分依赖于 AB”直接秒选 1NF——<strong>大错特错！</strong><br/>
+          <strong>Step 1 找全候选码：</strong><code>L={A}</code>, <code>LR={B,C}</code>, <code>R=∅</code>。算 <code>A⁺=A</code> 不够；补 1 个 LR：<code>(AB)⁺ = ABC = U</code> ✅，<strong><code>(AC)⁺ = ABC = U</code> ✅</strong>！所以候选码有 <strong>2 个：<code>AB</code> 和 <code>AC</code></strong>！<br/>
+          <strong>Step 2 分主/非主属性：</strong>主属性 <code>{A, B, C}</code>，<strong>非主属性 = ∅（全是主属性！）</strong><br/>
+          <strong>Step 3 逐关判定：</strong><br/>
+          • 查 2NF &amp; 3NF：因为<strong>压根没有非主属性</strong>（C 是主属性不是非主属性！2NF 只禁止“非主属性”部分依赖！），所以<strong>直接跳过 2NF 和 3NF，必是 3NF！</strong><br/>
+          • 查 BCNF：看 <code>B → C</code>，左部 <code>B</code> 的闭包 <code>B⁺ = BC ≠ ABC</code>（不含任何候选码，不是超码！）⇒ <strong>不满足 BCNF，最高为 3NF！</strong>
+          <button class="btn small soft" style="margin-left:8px;" onclick='sendToLab({u:"ABC",f:"AB->C, B->C, AC->B",x:"AC"})'>🧮 送入演算器验证</button></p>
+        </details>
+
+        <details class="fold">
+          <summary>📌 题型 4（止步 3NF · 双候选码防漏坑）：R(A,B,C,D), F = { AB→CD, C→A }</summary>
+          <p><strong>⚠️ 旧题库都曾漏解的经典题！</strong>很多人只算出 <code>AB</code> 就停了，误把 <code>C</code> 当非主属性！<br/>
+          <strong>Step 1 找全候选码：</strong><code>L={B}</code>, <code>R={D}</code>, <code>LR={A,C}</code>。算 <code>B⁺=B</code>；补 1 个 LR：<br/>
+          • <code>(AB)⁺ = ABCD = U</code> ⇒ 候选码 1：<strong><code>AB</code></strong>；<br/>
+          • <code>(BC)⁺</code>：用 <code>C→A</code> 得 <code>ABC</code> → 用 <code>AB→CD</code> 得 <code>ABCD = U</code> ⇒ 候选码 2：<strong><code>BC</code></strong>！<br/>
+          <strong>Step 2 分主/非主属性：</strong>主属性 <code>{A, B, C}</code>，非主属性只有 <strong><code>{D}</code></strong>！<br/>
+          <strong>Step 3 逐关判定：</strong><br/>
+          • 查 2NF：非主属性 <code>D</code> 只能由 <code>AB</code> 或 <code>BC</code> 整体推出，单独 <code>A⁺=A, B⁺=B, C⁺=CA</code> 都推不出 <code>D</code> ⇒ <strong>无部分依赖，通过 2NF！</strong><br/>
+          • 查 3NF：看两条非平凡依赖：① <code>AB→CD</code> 左部 <code>AB</code> 是超码 ✅；② <code>C→A</code> 右部 <code>A</code> 是主属性 ✅ ⇒ <strong>通过 3NF！</strong><br/>
+          • 查 BCNF：<code>C→A</code> 左部 <code>C</code> 不是超码 ⇒ <strong>不满足 BCNF，最高为 3NF！</strong>
+          <button class="btn small soft" style="margin-left:8px;" onclick='sendToLab({u:"ABCD",f:"AB->CD, C->A",x:"BC"})'>🧮 送入演算器验证</button></p>
+        </details>
+
+        <details class="fold">
+          <summary>📌 题型 5（通关 BCNF · 双码全超码）：R(A,B,C), F = { AB→C, BC→A }</summary>
+          <p><strong>Step 1 找全候选码：</strong><code>L={B}</code>, <code>LR={A,C}</code>。<code>B⁺=B</code>；补 1 个 LR：<code>(AB)⁺=ABC</code>、<code>(BC)⁺=ABC</code> ⇒ 候选码为 <strong><code>AB</code> 和 <code>BC</code></strong>。<br/>
+          <strong>Step 2 查 2NF/3NF：</strong>全为主属性 ⇒ 自动通过 3NF。<br/>
+          <strong>Step 3 查 BCNF：</strong>检查 F 中每一条非平凡依赖的左部：① <code>AB→C</code> 左部 <code>AB</code> 是候选码（超码）✅；② <code>BC→A</code> 左部 <code>BC</code> 是候选码（超码）✅ ⇒ <strong>全部通过，最高为 🏆 BCNF！</strong>
+          <button class="btn small soft" style="margin-left:8px;" onclick='sendToLab({u:"ABC",f:"AB->C, BC->A",x:"BC"})'>🧮 送入演算器验证</button></p>
+        </details>
+
+        <details class="fold">
+          <summary>📌 题型 6（高频必考 · 模式分解、无损连接与保持依赖怎么手算？）</summary>
+          <p><strong>① 二分解（拆成 U1、U2 两表）无损连接 10 秒秒杀公式：</strong><br/>
+          求交集 <code>U1 ∩ U2</code>，看它能不能推出“仅在 U1 的列 <code>U1 − U2</code>”或者“仅在 U2 的列 <code>U2 − U1</code>”！<br/>
+          <em>例：</em><code>R(ABCD), F={B→D, AD→C}</code>，拆成 <code>U1=ABC, U2=BCD</code>。交集 = <code>BC</code>；<code>U2 − U1 = D</code>。因为 <code>B→D</code> 所以 <code>BC→D</code> 成立 ⇒ <strong>立即判定为无损连接！</strong></p>
+          <p><strong>② 多分解（拆成 3 张及以上）用 Chase 追赶法（画表改字母）：</strong><br/>
+          • 画表：行＝每个子模式 <code>R1, R2...</code>，列＝全部属性 <code>A, B, C...</code>；<br/>
+          • 填初始值：若 <code>Ri</code> 包含第 j 个属性，填 <strong><code>a<sub>j</sub></code></strong>；否则填 <strong><code>b<sub>ij</sub></code></strong>；<br/>
+          • 追赶规则：挑 F 中一条 <code>X → Y</code>，如果表里有两行在 <code>X</code> 列上<strong>值完全相同</strong>，就把它们在 <code>Y</code> 列上的值改成一样（规则：<strong>有 a 就全改成 a</strong>；全都是 b 就全改成下标最小的那个 b）；<br/>
+          • 结束判据：只要任意一整行<strong>全都变成 <code>a</code></strong> ⇒ <strong>无损连接！</strong>反复改到改不动还没全 a 行 ⇒ 有损！</p>
+          <p><strong>③ 怎么查“是否保持函数依赖”？（零基础 2 步法）：</strong><br/>
+          把每个子模式内部能成立的函数依赖投影出来合在一起记作 <code>G</code>，再逐条检查原 <code>F</code> 里的 <code>X → Y</code>：在 <code>G</code> 下算 <code>X<sub>G</sub>⁺</code> 看包不包含 <code>Y</code>。全包含⇒保持依赖；只要有一条推不出（比如 <code>R(ABC), F={A→B, C→B}</code> 拆成 <code>{AB, AC}</code> 时 <code>C→B</code> 丢失了）⇒ 不保持！</p>
+          <p><strong>④ 两条必背理论结论：</strong><br/>
+          • 任何关系模式总能分解成<strong>既无损连接、又保持函数依赖的 3NF</strong>（做法：求 <code>Fmin</code>，每条依赖合并同左部建一表；若没有哪张表包含候选码，再额外补一张放候选码的表）；<br/>
+          • 分解到 <strong>BCNF</strong> 一定能做到<strong>无损连接</strong>，但<strong>不一定</strong>能保持函数依赖！</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-title">4. Armstrong 公理系统与三大数据依赖（选择/多选必考！）</div>
         <ul>
           <li><strong>三种数据依赖</strong>：<strong>函数依赖、多值依赖、连接依赖</strong>（别写成“链接”！）。</li>
-          <li><strong>术语方向</strong>：若 <code>W → Z</code>，<strong>W 叫决定因子，Z 叫依赖因子</strong>；若 X 与 Y 是 <strong>1:n 联系</strong>，则必有 <strong><code>Y → X</code></strong>（多端决定一端，如多个学生属于一个班 ⇒ 学号→班号）。</li>
-          <li><strong>三种依赖分类</strong>：平凡(<code>Y⊆X</code>) vs 非平凡；完全(<code>→f</code>) vs 部分(<code>→p</code>)；传递(<code>→t</code>：<code>X→Y, Y→Z</code> 且 <code>Y⊈X, Z⊈Y, Y↛X</code>)。</li>
           <li><strong>Armstrong 公理系统</strong>：
             <ul>
-              <li><strong>3 条基本定理</strong>：<strong>自反律</strong>(Y⊆X ⇒ X→Y)、<strong>增广律</strong>(X→Y ⇒ XZ→YZ)、<strong>传递律</strong>(X→Y,Y→Z ⇒ X→Z)。</li>
-              <li><strong>4 条推论（作业 5-1 Q49 全选！）</strong>：<strong>合并律、分解律、伪传递律、复合律</strong>(X→Y, W→Z ⇒ XW→YZ)。</li>
+              <li><strong>3 条基本公理</strong>：<strong>自反律</strong>（Y⊆X ⇒ X→Y）、<strong>增广律</strong>（X→Y ⇒ XZ→YZ）、<strong>传递律</strong>（X→Y 且 Y→Z ⇒ X→Z）。</li>
+              <li><strong>4 条推论（作业 5-1 Q49 全选！）</strong>：<strong>合并律</strong>、<strong>分解律</strong>、<strong>伪传递律</strong>、<strong>复合律</strong>（X→Y, W→Z ⇒ XW→YZ）。</li>
             </ul>
           </li>
+          <li><strong>最小函数依赖集 Fmin 三步法</strong>：① 右部拆成单属性（去平凡）；② 逐条试删冗余依赖（删掉它后用剩下的还能推出它就真删）；③ 逐条试删多属性左部的冗余属性（删掉左部某字母后闭包仍含右部就真删）。<em>注意：条件不含“数量最少”！</em></li>
         </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-title">2. 1NF → 2NF → 3NF → BCNF 闯关路线图</div>
-        <div class="svg-box">${SVG_NF_LAYERS}</div>
-        <div class="tip-box"><strong>⚡ 考场 30 秒速判套路：</strong><br/>
-        1. 先用 <code>L/R/LR/N</code> 求出<strong>全部候选码</strong>，标出<strong>主属性</strong>（任一候选码里的属性）和<strong>非主属性</strong>。<br/>
-        2. <strong>没有非主属性？</strong>直接跳过 2NF 和 3NF，至少已是 <strong>3NF</strong>！只需检查是不是每条非平凡依赖的左部都是超码（全是⇒BCNF，有反例⇒3NF）。<br/>
-        3. <strong>所有候选码都是单属性？</strong>不可能存在部分依赖，直接跳过 2NF，只需查有没有非主属性传递依赖！</div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">3. 模式分解：无损连接 ＋ 保持函数依赖</div>
-        <ul>
-          <li><strong>无损连接性</strong>（保证<strong>不丢失信息</strong>）：
-            <ul>
-              <li><strong>二分解秒杀公式</strong>（拆成 U1, U2）：无损 ⇔ <code>(U1 ∩ U2) → (U1 - U2)</code> 或 <code>(U1 ∩ U2) → (U2 - U1)</code>。</li>
-              <li><strong>多分解追赶法（Chase）</strong>：填 a / b 矩阵，按 F 统一相同左部行的右部（有 a 改 a，无 a 改最小下标 b），<strong>出现一整行全是 a ⇔ 无损连接</strong>！</li>
-            </ul>
-          </li>
-          <li><strong>保持函数依赖性</strong>（减轻/解决异常）：求各子模式投影并集 G，检查 F 里每条 X→Y 是否满足 <code>Y ⊆ X_G⁺</code>。</li>
-          <li><strong>结论必背</strong>：分解到 <strong>3NF</strong> 一定可以<strong>既无损连接又保持函数依赖</strong>；分解到 <strong>BCNF</strong> 可无损但<strong>不一定</strong>保持函数依赖！</li>
-        </ul>
-        <div class="tip-box">👉 不靠死记，马上打开内置的<strong>规范化算法交互演算器</strong>，把第 12/13 课和 <code>作业5-2</code> 全部真题一键步步跑一遍！<button class="btn small primary" onclick="goView('lab')" style="margin-left:8px;">打开规范化步步演算器 →</button></div>
+        <div class="tip-box">👉 光看不过瘾？立刻打开内置的<strong>规范化算法交互演算器</strong>，点任意一道预置原题或输入自己的 <code>U</code> 和 <code>F</code>，像老师板书一样逐行看懂每一步！<button class="btn small primary" onclick="goView('lab')" style="margin-left:8px;">打开规范化步步演算器 →</button></div>
       </div>`
   },
   {
@@ -490,6 +747,17 @@ DROP VIEW ST_M;</code></pre>
           </li>
           <li><strong>活锁 vs 死锁</strong>：<strong>活锁</strong>（永远饥饿等待）→ <strong>先来先服务</strong>；<strong>死锁</strong>（互相循环等待）→ 预防(一次/顺序封锁)或诊断解除(超时/等待图)。遵守<strong>两段锁协议 (2PL)</strong> 可保证可串行化调度（但不防死锁）。</li>
         </ul>
+        <details class="fold">
+          <summary>🎯 零基础一眼分清：三类并发异常（丢失修改 / 脏读 / 不可重复读）实景对照</summary>
+          <table class="nice-table">
+            <thead><tr><th>异常类型</th><th>生活化场景（假设原余额 A = 100）</th><th>一句话抓关键词</th></tr></thead>
+            <tbody>
+              <tr><td><b>丢失修改</b></td><td>T1 读 100 减 10 写回 90；几乎同时 T2 也读 100 减 20 写回 80 → <b>T1 扣的 10 块被覆盖不见了！</b></td><td>两人都改，<b>后写盖掉前写</b>（1级协议防）</td></tr>
+              <tr><td><b>读“脏”数据</b></td><td>T1 把 100 改成 200 还没提交 → T2 读走了 200 → 随后 T1 报错 <b>ROLLBACK 回滚回 100</b> → T2 拿到的 200 是假数据！</td><td>读到<b>未提交随后又撤销</b>的数据（2级协议防）</td></tr>
+              <tr><td><b>不可重复读</b></td><td>T1 第一次读 A=100 → 期间 T2 把 A 改成 200 并<b>已提交</b>（或插/删了满足条件的新行＝幻读）→ T1 第二次再读变 200 了！</td><td>同一事务<b>前后两次读结果不一致</b>（3级协议防）</td></tr>
+            </tbody>
+          </table>
+        </details>
       </div>
 
       <div class="card">

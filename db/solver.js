@@ -9,6 +9,9 @@ const LAB_PRESETS = [
   { label: "第12课 P11 例4 (无L类)", u: "ABCDE", f: "A->E, A->C, A->D, E->D, D->B, BC->D, CD->A", x: "A", rho: "" },
   { label: "第12课 P12 主观题", u: "ABCDE", f: "AB->C, AD->E, BE->A, B->D", x: "AB", rho: "" },
   { label: "第12课 P18 / 作业5-2 Q3 (3NF非BCNF)", u: "ABC", f: "AB->C, B->C, AC->B", x: "AC", rho: "" },
+  { label: "双码防漏 (3NF非BCNF)", u: "ABCD", f: "AB->CD, C->A", x: "BC", rho: "" },
+  { label: "经典全主属性 BCNF", u: "ABC", f: "AB->C, BC->A", x: "AB", rho: "" },
+  { label: "经典排课表 (2NF)", u: "CTHRS", f: "C->T, HR->C, HT->R, HS->R", x: "HS", rho: "" },
   { label: "第12课 P19 例3 (1NF)", u: "ABCD", f: "A->C, AD->B", x: "AD", rho: "" },
   { label: "作业5-2 Q2 (求最小覆盖)", u: "ABCDEF", f: "AB->E, BC->D, BE->C, CD->B, CE->AF, CF->BD, C->A, D->EF", x: "BC", rho: "" },
   { label: "第13课 P12 (Chase无损)", u: "ABCDE", f: "A->D, E->D, D->B, BC->D, DC->A", x: "CE", rho: "AB, AE, CE, BCD, AC" },
@@ -363,20 +366,29 @@ function runLab() {
   </div>`;
 
   // Step 3: Normal Form Judge
+  const diagAdvice = nf.highest === "1NF"
+    ? "🩺 <b>零基础白话诊断（为何卡在 1NF？怎么改？）：</b>当前存在<b>非主属性对复合候选码的部分依赖</b>（也就是说某些列只靠候选码的一部分就能决定，整张表会把这部分信息重复存很多遍，引发插入/删除/更新异常）。<b>升级到 2NF 的办法：</b>把上面红色标出的部分依赖（左部真子集 + 被它推出的非主属性）单独抽出来建一张新表，原表只留该真子集作为外键即可！"
+    : nf.highest === "2NF"
+    ? "🩺 <b>零基础白话诊断（为何卡在 2NF？怎么改？）：</b>虽然没有部分依赖，但存在<b>“中间商”传递依赖</b>（非主属性先通过某个非超码的中间列间接依赖于候选码）。<b>升级到 3NF 的办法：</b>把上面红色标出的 <code>X → A</code>（左部非超码、右部非主属性）单独拆成一张新表 <code>R1(X, A)</code>，原表删去 <code>A</code>、保留 <code>X</code> 作外键！"
+    : nf.highest === "3NF"
+    ? "🩺 <b>零基础白话诊断（已是 3NF，为何进不了 BCNF？）：</b>所有非主属性都已乖乖听话（或者根本没有非主属性，全都是主属性！），所以稳过 3NF。但它还存在<b>某条非平凡依赖的左部不是超码</b>（即主属性被非超码决定了），仍有轻微冗余与插删异常。<b>升级到 BCNF 的办法：</b>把违例的 <code>X → A</code> 拆成 <code>R1(X, A)</code> 和 <code>R2(U − A)</code>（注意：拆到 BCNF 可保证无损连接，但有时会丢失原 F 中的某条函数依赖！）。"
+    : "🏆 <b>零基础白话诊断（恭喜通关 BCNF！）：</b>表中每一条非平凡函数依赖的决定因子（左部）都是超码，既消除了非主属性的部分/传递依赖，也消除了主属性对非超码的依赖，不存在因函数依赖引起的冗余和更新异常！";
+
   html += `<div class="card">
     <div class="card-title">③ 1NF → 2NF → 3NF → BCNF 三连问逐级判定</div>
     <div class="step-card">
       <div class="step-title">第 1 关（查 2NF）：有没有“非主属性”部分依赖某个候选码？</div>
-      ${nf.pass2 ? `<div class="tip-box">✅ <b>通过 2NF！</b>${nf.nonPrime.length === 0 ? "没有非主属性，天然满足 2NF。" : "所有非主属性均完全依赖于候选码。"}</div>` : `<div class="pitfall-box">❌ <b>止步 1NF！</b><br/>${nf.viol2.join("<br/>")}</div>`}
+      ${nf.pass2 ? `<div class="tip-box">✅ <b>通过 2NF！</b>${nf.nonPrime.length === 0 ? "所有属性都是主属性（非主属性为空），天然满足 2NF。" : (ck.keys.every(k => k.length === 1) ? "所有候选码都是单属性，不可能存在“码的一部分”，天然满足 2NF。" : "所有非主属性均完全依赖于候选码，无部分依赖。")}</div>` : `<div class="pitfall-box">❌ <b>止步 1NF！</b><br/>${nf.viol2.join("<br/>")}</div>`}
     </div>
     <div class="step-card">
       <div class="step-title">第 2 关（查 3NF）：有没有“非主属性”传递依赖候选码（即存在左部非超码且右部非主属性）？</div>
-      ${nf.pass3 ? `<div class="tip-box">✅ <b>通过 3NF！</b>${nf.nonPrime.length === 0 ? "全为主属性（无非主属性），直接满足 3NF！" : "每条非平凡依赖均满足左部是超码或右部为主属性。"}</div>` : (nf.pass2 ? `<div class="pitfall-box">❌ <b>止步 2NF！</b><br/>${nf.viol3.join("<br/>")}</div>` : `<div class="muted">未过 2NF，直接判定最高为 1NF。</div>`)}
+      ${nf.pass3 ? `<div class="tip-box">✅ <b>通过 3NF！</b>${nf.nonPrime.length === 0 ? "全为主属性（无非主属性），直接跳过 2NF 和 3NF，必属 3NF！" : "每条非平凡依赖均满足“左部是超码”或“右部为主属性”，无非主属性传递依赖。"}</div>` : (nf.pass2 ? `<div class="pitfall-box">❌ <b>止步 2NF！</b><br/>${nf.viol3.join("<br/>")}</div>` : `<div class="muted">未过 2NF，直接判定最高为 1NF。</div>`)}
     </div>
     <div class="step-card">
       <div class="step-title">第 3 关（查 BCNF）：是否每条非平凡依赖的左部都是超码（包含候选码）？</div>
       ${nf.passBC ? `<div class="tip-box">🏆 <b>通过 BCNF！</b>所有非平凡函数依赖的决定因子都包含候选码！</div>` : (nf.pass3 ? `<div class="pitfall-box">❌ <b>止步 3NF（不满足 BCNF）！</b><br/>${nf.violBC.join("<br/>")}</div>` : `<div class="muted">未过 3NF，不满足 BCNF。</div>`)}
     </div>
+    <div class="analogy-box" style="margin-top:12px;">${diagAdvice}</div>
   </div>`;
 
   // Step 4: Minimal cover
