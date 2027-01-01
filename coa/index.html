@@ -484,8 +484,10 @@
                 <option value="wrong">🔥 仅刷专属错题本</option>
                 <option value="unmastered">📌 仅刷未攻克题目</option>
               </select>
+              <button class="btn small good" id="prac-zhan-btn" onclick="toggleZhanMode()">⚔️ 斩题模式：开（错题回炉）</button>
               <button class="btn small soft" onclick="shufflePractice()">🔀 随机打乱顺序</button>
-              <button class="btn small" onclick="resetPracticeSession()">↺ 重置本轮作答</button>
+              <button class="btn small" onclick="resetPracticeSession()">↺ 重开本轮</button>
+              <span id="prac-zhan-stats" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;"></span>
             </div>
             <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="prac-bar" style="width:0%"></div></div>
           </div>

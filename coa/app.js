@@ -18,7 +18,8 @@ function loadStore() {
         probsDone: parsed.probsDone || {},
         flashMaster: parsed.flashMaster || {},
         mcqOk: parsed.mcqOk || {},
-        mcqWrong: parsed.mcqWrong || {}
+        mcqWrong: parsed.mcqWrong || {},
+        zhanMode: parsed.zhanMode !== false
       };
     }
   } catch (e) {}
@@ -30,7 +31,8 @@ function loadStore() {
     probsDone: {},
     flashMaster: {},
     mcqOk: {},
-    mcqWrong: {}
+    mcqWrong: {},
+    zhanMode: true
   };
 }
 
@@ -268,20 +270,176 @@ function markFlash(ok) {
   else moveFlash(1);
 }
 
-// ========== VIEW 6: PRACTICE CENTER (120 VERIFIED MCQS) ==========
+// ========== BAICIZHAN-STYLE ZHAN (SPACED-REQUEUE) DRILL ENGINE ==========
+function createZhanDeck(items) {
+  return {
+    base: [...items],
+    queue: [...items],
+    idx: 0,
+    session: {},
+    slain: new Set(),
+    wrongCnt: {},
+    requeueTotal: 0,
+    finished: false
+  };
+}
+
+function zhanPendingCount(deck) {
+  let n = 0;
+  for (const k in deck.wrongCnt) {
+    if (deck.wrongCnt[k] > 0 && !deck.slain.has(k)) n++;
+  }
+  return n;
+}
+
+function zhanRevengeSlainCount(deck) {
+  let n = 0;
+  for (const k in deck.wrongCnt) {
+    if (deck.wrongCnt[k] > 0 && deck.slain.has(k)) n++;
+  }
+  return n;
+}
+
+function zhanSyncUnslain(deck) {
+  const queued = new Set();
+  for (let i = 0; i < deck.queue.length; i++) {
+    if (!deck.session[i]?.done) queued.add(String(deck.queue[i].id));
+  }
+  let added = 0;
+  for (const q of deck.base) {
+    const k = String(q.id);
+    if (!deck.slain.has(k) && !queued.has(k)) {
+      deck.queue.push(q);
+      queued.add(k);
+      added++;
+    }
+  }
+  return added;
+}
+
+function zhanRecordAnswer(deck, zhanEnabled, q, ok, sel) {
+  const curIdx = deck.idx;
+  if (deck.session[curIdx]?.done) return null;
+  const k = String(q.id);
+  const prevMiss = deck.wrongCnt[k] || 0;
+  let requeueSteps = 0;
+  let missNum = prevMiss;
+  if (ok) {
+    deck.slain.add(k);
+  } else {
+    missNum = prevMiss + 1;
+    deck.wrongCnt[k] = missNum;
+    if (zhanEnabled) {
+      const gap = missNum === 1 ? 3 : 2;
+      const remaining = deck.queue.length - (curIdx + 1);
+      const insertPos = curIdx + 1 + Math.min(remaining, gap);
+      deck.queue.splice(insertPos, 0, q);
+      requeueSteps = insertPos - curIdx;
+      deck.requeueTotal++;
+    }
+  }
+  deck.session[curIdx] = { done: true, ok, sel, prevMiss, missNum, requeueSteps };
+  return deck.session[curIdx];
+}
+
+function zhanMove(deck, delta, zhanEnabled) {
+  if (!deck.queue.length) return;
+  if (deck.finished) {
+    if (delta < 0) {
+      deck.finished = false;
+      deck.idx = Math.max(0, deck.queue.length - 1);
+    }
+    return;
+  }
+  if (delta > 0) {
+    if (deck.idx < deck.queue.length - 1) {
+      deck.idx++;
+    } else if (zhanEnabled) {
+      let firstTodo = deck.queue.findIndex((_, i) => !deck.session[i]?.done);
+      if (firstTodo < 0 && deck.slain.size < deck.base.length) {
+        const added = zhanSyncUnslain(deck);
+        if (added > 0) firstTodo = deck.queue.findIndex((_, i) => !deck.session[i]?.done);
+      }
+      if (firstTodo >= 0) deck.idx = firstTodo;
+      else deck.finished = true;
+    } else {
+      deck.idx = 0;
+    }
+  } else {
+    if (zhanEnabled) deck.idx = Math.max(0, deck.idx + delta);
+    else deck.idx = (deck.idx + delta + deck.queue.length) % deck.queue.length;
+  }
+}
+
+function zhanFeedbackBanner(st, zhanEnabled) {
+  if (!st || !st.done) return "";
+  if (st.ok) {
+    if (st.prevMiss > 0) {
+      return `<div style="margin-bottom:6px;font-weight:800;color:var(--good);">🔥 复仇斩杀成功！（本题曾错 ${st.prevMiss} 次，现已彻底攻克斩杀！）</div>`;
+    }
+    return `<div style="margin-bottom:6px;font-weight:800;color:var(--good);">${zhanEnabled ? "⚔️ 一刀斩杀成功！已计入本轮已斩进度" : "✅ 回答正确！"}</div>`;
+  }
+  if (zhanEnabled) {
+    const waitMsg = st.requeueSteps <= 1 ? "点「下一题」立刻重刷" : `约 ${st.requeueSteps - 1} 题后再次出现`;
+    return `<div style="margin-bottom:6px;font-weight:800;color:var(--bad);">🔁 未斩，回炉重练（第 ${st.missNum} 次做错）！已自动插回队列（${waitMsg}），直到做对斩杀为止！</div>`;
+  }
+  return `<div style="margin-bottom:6px;font-weight:800;color:var(--bad);">❌ 回答错误（开启「⚔️ 斩题模式」可自动回炉重刷直到做对）</div>`;
+}
+
+function zhanNextLabel(deck, st, zhanEnabled) {
+  if (!zhanEnabled) return "下一题 →";
+  if (st?.done && !st.ok && st.requeueSteps === 1) return "🔁 立刻重刷此题 →";
+  if (st?.done && deck.idx === deck.queue.length - 1) {
+    const hasTodo = deck.queue.some((_, i) => !deck.session[i]?.done);
+    if (!hasTodo && deck.slain.size >= deck.base.length) return "🏆 查看斩杀通关战报 →";
+    if (hasTodo) return "⏩ 跳转未完成题 →";
+  }
+  return "下一题 →";
+}
+
+function zhanVictoryCard(deck, restartFn, shuffleFn, backFn) {
+  const rev = zhanRevengeSlainCount(deck);
+  const firstTry = deck.base.length - rev;
+  return `<div class="card" style="text-align:center;padding:28px 20px;border:2px solid var(--good);">
+    <div style="font-size:40px;margin-bottom:8px;">🏆⚔️</div>
+    <div class="card-title" style="font-size:20px;margin-bottom:8px;">恭喜！本轮 ${deck.base.length} 道题已全部斩杀通关！</div>
+    <p class="muted" style="margin:0 0 16px;">做错过的题全部复仇重做并斩杀，真正做到每道题都不放过！</p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <span class="tag good" style="font-size:13.5px;padding:6px 12px;">⚔️ 一次斩杀：${firstTry} 题</span>
+      <span class="tag warn" style="font-size:13.5px;padding:6px 12px;">🔥 复仇斩杀：${rev} 题</span>
+      <span class="tag purple" style="font-size:13.5px;padding:6px 12px;">🔁 累计回炉：${deck.requeueTotal} 次</span>
+    </div>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn primary" onclick="${shuffleFn}">🔀 随机打乱再来一轮</button>
+      <button class="btn soft" onclick="${restartFn}">↺ 按原序重刷本轮</button>
+      <button class="btn" onclick="${backFn}">← 回看上一题</button>
+    </div>
+  </div>`;
+}
+
+// ========== VIEW 6: PRACTICE CENTER (VERIFIED MCQS · ZHAN MODE) ==========
 let pracFilter = "all";
-let pracList = [...MCQ_120];
-let pracIdx = 0;
-let pracSession = {};
+let pracDeck = createZhanDeck(MCQ_120);
+
+function isZhanOn() {
+  return STATE.zhanMode !== false;
+}
+
+function toggleZhanMode() {
+  STATE.zhanMode = !isZhanOn();
+  if (STATE.zhanMode) zhanSyncUnslain(pracDeck);
+  saveStore();
+  renderPractice();
+}
 
 function rebuildPracticeList() {
-  if (pracFilter === "all") pracList = [...MCQ_120];
-  else if (pracFilter === "supplement") pracList = MCQ_120.filter(q => q.id > 120);
-  else if (pracFilter === "wrong") pracList = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
-  else if (pracFilter === "unmastered") pracList = MCQ_120.filter(q => !STATE.mcqOk[q.id]);
-  else pracList = MCQ_120.filter(q => q.ch === pracFilter);
-  pracIdx = 0;
-  pracSession = {};
+  let list;
+  if (pracFilter === "all") list = [...MCQ_120];
+  else if (pracFilter === "supplement") list = MCQ_120.filter(q => q.id > 120);
+  else if (pracFilter === "wrong") list = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
+  else if (pracFilter === "unmastered") list = MCQ_120.filter(q => !STATE.mcqOk[q.id]);
+  else list = MCQ_120.filter(q => q.ch === pracFilter);
+  pracDeck = createZhanDeck(list);
 }
 
 function setPracticeFilter(f) {
@@ -292,38 +450,60 @@ function setPracticeFilter(f) {
 }
 
 function shufflePractice() {
-  for (let i = pracList.length - 1; i > 0; i--) {
+  const arr = [...pracDeck.base];
+  for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [pracList[i], pracList[j]] = [pracList[j], pracList[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  pracIdx = 0;
-  pracSession = {};
+  pracDeck = createZhanDeck(arr);
   renderPractice();
 }
 
 function resetPracticeSession() {
-  pracSession = {};
-  pracIdx = 0;
+  pracDeck = createZhanDeck(pracDeck.base);
   renderPractice();
 }
 
 function renderPractice() {
+  const zhanOn = isZhanOn();
   const okTotal = MCQ_120.filter(q => STATE.mcqOk[q.id]).length;
   const wrongTotal = MCQ_120.filter(q => STATE.mcqWrong[q.id]).length;
+  const pend = zhanPendingCount(pracDeck);
+
   document.getElementById("prac-ok-pill").textContent = `累计攻克 ${okTotal}/${MCQ_120.length}`;
   document.getElementById("prac-wrong-pill").textContent = `错题本 ${wrongTotal} 题`;
 
-  const barPct = pracList.length ? Math.round(((pracIdx + 1) / pracList.length) * 100) : 0;
+  const zhanBtn = document.getElementById("prac-zhan-btn");
+  if (zhanBtn) {
+    zhanBtn.textContent = zhanOn ? "⚔️ 斩题模式：开（错题回炉）" : "📖 普通模式（不回炉）";
+    zhanBtn.classList.toggle("good", zhanOn);
+  }
+  const statStrip = document.getElementById("prac-zhan-stats");
+  if (statStrip) {
+    statStrip.innerHTML = `<span class="tag good">⚔️ 本轮已斩 ${pracDeck.slain.size} / ${pracDeck.base.length}</span> <span class="tag ${pend > 0 ? "bad" : "orange"}">🔁 待复仇重刷 ${pend} 题</span>`;
+  }
+
+  const barPct = pracDeck.base.length
+    ? (zhanOn ? Math.round((pracDeck.slain.size / pracDeck.base.length) * 100) : Math.round(((pracDeck.idx + 1) / pracDeck.queue.length) * 100))
+    : 0;
   document.getElementById("prac-bar").style.width = barPct + "%";
 
   const body = document.getElementById("practice-body");
-  if (!pracList.length) {
+  if (!pracDeck.base.length) {
     body.innerHTML = `<div class="card">🎉 当前筛选条件下暂无题目！（若正在看「专属错题本」，说明你的错题已经全部清零！）</div>`;
     return;
   }
 
-  const q = pracList[pracIdx];
-  const st = pracSession[pracIdx] || { done: false, ok: false, sel: "" };
+  if (pracDeck.finished) {
+    body.innerHTML = zhanVictoryCard(pracDeck, "resetPracticeSession()", "shufflePractice()", "movePractice(-1)");
+    return;
+  }
+
+  const q = pracDeck.queue[pracDeck.idx];
+  const st = pracDeck.session[pracDeck.idx] || { done: false, ok: false, sel: "" };
+  const prevWrong = pracDeck.wrongCnt[String(q.id)] || 0;
+  const isRevenge = prevWrong > 0 && !st.done;
+
   const optsHtml = q.opts.map(o => {
     const k = o[0];
     let cls = "opt-btn";
@@ -334,39 +514,37 @@ function renderPractice() {
     return `<button class="${cls}" onclick="pickPracticeOpt('${k}')">${o}</button>`;
   }).join("");
 
-  const roundOk = Object.values(pracSession).filter(x => x.done && x.ok).length;
-  const roundDone = Object.values(pracSession).filter(x => x.done).length;
-
   body.innerHTML = `
-    <div class="q-card">
+    <div class="q-card" style="${isRevenge ? "border-left:4px solid var(--bad);" : ""}">
       <div class="q-meta">
-        <span class="tag orange">第 ${pracIdx + 1} / ${pracList.length} 题</span>
+        <span class="tag orange">队列 ${pracDeck.idx + 1} / ${pracDeck.queue.length} · 题 #${q.id}</span>
         <span class="tag purple">${q.ch}</span>
         <span class="tag">${q.src}</span>
-        ${STATE.mcqOk[q.id] ? '<span class="tag good">✅ 已攻克</span>' : ""}
+        ${isRevenge ? `<span class="tag bad" style="font-weight:700;">🔁 回炉复仇题（已错 ${prevWrong} 次 · 做对即斩！）</span>` : ""}
+        ${STATE.mcqOk[q.id] ? '<span class="tag good">✅ 累计已攻克</span>' : ""}
         ${STATE.mcqWrong[q.id] ? '<span class="tag bad">🔥 错题本</span>' : ""}
-        <span class="muted" style="margin-left:auto;font-size:12.5px;">本轮正确 ${roundOk}/${roundDone}</span>
       </div>
       <div class="q-stem">${q.q}</div>
       <div class="opts">${optsHtml}</div>
-      <div class="exp-box ${st.done ? "show" : ""}">
-        <b>${st.ok ? "✅ 回答正确！" : `❌ 答错了（你选 ${st.sel}，已自动收入专属错题本）`}</b> ｜ 正确答案：<b>${q.ans}</b><br/>
+      <div class="exp-box ${st.done ? "show" : ""}" style="${st.done ? (st.ok ? "border-left-color:var(--good);background:var(--good-soft);" : "border-left-color:var(--bad);background:var(--bad-soft);") : ""}">
+        ${zhanFeedbackBanner(st, zhanOn)}
+        <b>正确答案：${q.ans}</b>${!st.ok ? `（你选 ${st.sel}，已自动收入专属错题本）` : ""}<br/>
         <b>解析：</b>${q.exp}
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <button class="btn" onclick="movePractice(-1)">← 上一题</button>
-      ${STATE.mcqWrong[q.id] ? `<button class="btn small good" onclick="removeWrong(${q.id})">移出错题本</button>` : ""}
-      <button class="btn primary" onclick="movePractice(1)">下一题 →</button>
+      ${STATE.mcqWrong[q.id] ? `<button class="btn small good" onclick="removeWrong(${q.id})">移出错题本</button>` : `<span class="muted" style="font-size:12.5px;">已斩 ${pracDeck.slain.size} / ${pracDeck.base.length} 题${pend > 0 ? ` · 待复仇 ${pend} 题` : ""}</span>`}
+      <button class="btn primary" onclick="movePractice(1)">${zhanNextLabel(pracDeck, st, zhanOn)}</button>
     </div>
   `;
 }
 
 function pickPracticeOpt(k) {
-  if (pracSession[pracIdx]?.done) return;
-  const q = pracList[pracIdx];
+  const q = pracDeck.queue[pracDeck.idx];
+  if (!q) return;
   const ok = k === q.ans;
-  pracSession[pracIdx] = { done: true, ok, sel: k };
+  if (!zhanRecordAnswer(pracDeck, isZhanOn(), q, ok, k)) return;
   if (ok) {
     STATE.mcqOk[q.id] = true;
     delete STATE.mcqWrong[q.id];
@@ -385,8 +563,7 @@ function removeWrong(id) {
 }
 
 function movePractice(delta) {
-  if (!pracList.length) return;
-  pracIdx = (pracIdx + delta + pracList.length) % pracList.length;
+  zhanMove(pracDeck, delta, isZhanOn());
   renderPractice();
 }
 
@@ -572,9 +749,9 @@ function buildSearchIndex() {
     action: () => {
       pracFilter = "all";
       document.getElementById("prac-ch").value = "all";
-      pracList = [...MCQ_120];
-      pracIdx = MCQ_120.findIndex(x => x.id === q.id);
-      pracSession = {};
+      pracDeck = createZhanDeck(MCQ_120);
+      const pos = pracDeck.queue.findIndex(x => x.id === q.id);
+      pracDeck.idx = pos >= 0 ? pos : 0;
       renderPractice();
       goView("practice");
     }

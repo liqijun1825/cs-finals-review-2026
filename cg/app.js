@@ -7,7 +7,19 @@ const STORE_KEY = "cg_exam_2027_v1";
 function loadStore() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme || "",
+        planMode: parsed.planMode || "plan5",
+        planDone: parsed.planDone || {},
+        chaptersDone: parsed.chaptersDone || {},
+        flashMaster: parsed.flashMaster || {},
+        calcDone: parsed.calcDone || {},
+        objOk: parsed.objOk || {},
+        zhanMode: parsed.zhanMode !== false
+      };
+    }
   } catch (e) {}
   return {
     theme: "",
@@ -15,7 +27,9 @@ function loadStore() {
     planDone: {},
     chaptersDone: {},
     flashMaster: {},
-    calcDone: {}
+    calcDone: {},
+    objOk: {},
+    zhanMode: true
   };
 }
 
@@ -257,12 +271,168 @@ function markFlash(ok) {
 
 // ========== VIEW 5: PRACTICE CENTER ==========
 let pMode = "objective";
+// ========== BAICIZHAN-STYLE ZHAN (SPACED-REQUEUE) DRILL ENGINE ==========
+function createZhanDeck(items) {
+  return {
+    base: [...items],
+    queue: [...items],
+    idx: 0,
+    session: {},
+    slain: new Set(),
+    wrongCnt: {},
+    requeueTotal: 0,
+    finished: false
+  };
+}
+
+function zhanPendingCount(deck) {
+  let n = 0;
+  for (const k in deck.wrongCnt) {
+    if (deck.wrongCnt[k] > 0 && !deck.slain.has(k)) n++;
+  }
+  return n;
+}
+
+function zhanRevengeSlainCount(deck) {
+  let n = 0;
+  for (const k in deck.wrongCnt) {
+    if (deck.wrongCnt[k] > 0 && deck.slain.has(k)) n++;
+  }
+  return n;
+}
+
+function zhanSyncUnslain(deck) {
+  const queued = new Set();
+  for (let i = 0; i < deck.queue.length; i++) {
+    if (!deck.session[i]?.done) queued.add(String(deck.queue[i].id));
+  }
+  let added = 0;
+  for (const q of deck.base) {
+    const k = String(q.id);
+    if (!deck.slain.has(k) && !queued.has(k)) {
+      deck.queue.push(q);
+      queued.add(k);
+      added++;
+    }
+  }
+  return added;
+}
+
+function zhanRecordAnswer(deck, zhanEnabled, q, ok, sel) {
+  const curIdx = deck.idx;
+  if (deck.session[curIdx]?.done) return null;
+  const k = String(q.id);
+  const prevMiss = deck.wrongCnt[k] || 0;
+  let requeueSteps = 0;
+  let missNum = prevMiss;
+  if (ok) {
+    deck.slain.add(k);
+  } else {
+    missNum = prevMiss + 1;
+    deck.wrongCnt[k] = missNum;
+    if (zhanEnabled) {
+      const gap = missNum === 1 ? 3 : 2;
+      const remaining = deck.queue.length - (curIdx + 1);
+      const insertPos = curIdx + 1 + Math.min(remaining, gap);
+      deck.queue.splice(insertPos, 0, q);
+      requeueSteps = insertPos - curIdx;
+      deck.requeueTotal++;
+    }
+  }
+  deck.session[curIdx] = { done: true, ok, sel, prevMiss, missNum, requeueSteps };
+  return deck.session[curIdx];
+}
+
+function zhanMove(deck, delta, zhanEnabled) {
+  if (!deck.queue.length) return;
+  if (deck.finished) {
+    if (delta < 0) {
+      deck.finished = false;
+      deck.idx = Math.max(0, deck.queue.length - 1);
+    }
+    return;
+  }
+  if (delta > 0) {
+    if (deck.idx < deck.queue.length - 1) {
+      deck.idx++;
+    } else if (zhanEnabled) {
+      let firstTodo = deck.queue.findIndex((_, i) => !deck.session[i]?.done);
+      if (firstTodo < 0 && deck.slain.size < deck.base.length) {
+        const added = zhanSyncUnslain(deck);
+        if (added > 0) firstTodo = deck.queue.findIndex((_, i) => !deck.session[i]?.done);
+      }
+      if (firstTodo >= 0) deck.idx = firstTodo;
+      else deck.finished = true;
+    } else {
+      deck.idx = 0;
+    }
+  } else {
+    if (zhanEnabled) deck.idx = Math.max(0, deck.idx + delta);
+    else deck.idx = (deck.idx + delta + deck.queue.length) % deck.queue.length;
+  }
+}
+
+function zhanFeedbackBanner(st, zhanEnabled) {
+  if (!st || !st.done) return "";
+  if (st.ok) {
+    if (st.prevMiss > 0) {
+      return `<div style="margin-bottom:6px;font-weight:800;color:var(--good);">🔥 复仇斩杀成功！（本题曾错 ${st.prevMiss} 次，现已彻底攻克斩杀！）</div>`;
+    }
+    return `<div style="margin-bottom:6px;font-weight:800;color:var(--good);">${zhanEnabled ? "⚔️ 一刀斩杀成功！已计入本轮已斩进度" : "✅ 回答正确！"}</div>`;
+  }
+  if (zhanEnabled) {
+    const waitMsg = st.requeueSteps <= 1 ? "点「下一题」立刻重刷" : `约 ${st.requeueSteps - 1} 题后再次出现`;
+    return `<div style="margin-bottom:6px;font-weight:800;color:var(--bad);">🔁 未斩，回炉重练（第 ${st.missNum} 次做错）！已自动插回队列（${waitMsg}），直到做对斩杀为止！</div>`;
+  }
+  return `<div style="margin-bottom:6px;font-weight:800;color:var(--bad);">❌ 回答错误（开启「⚔️ 斩题模式」可自动回炉重刷直到做对）</div>`;
+}
+
+function zhanNextLabel(deck, st, zhanEnabled) {
+  if (!zhanEnabled) return "下一题 →";
+  if (st?.done && !st.ok && st.requeueSteps === 1) return "🔁 立刻重刷此题 →";
+  if (st?.done && deck.idx === deck.queue.length - 1) {
+    const hasTodo = deck.queue.some((_, i) => !deck.session[i]?.done);
+    if (!hasTodo && deck.slain.size >= deck.base.length) return "🏆 查看斩杀通关战报 →";
+    if (hasTodo) return "⏩ 跳转未完成题 →";
+  }
+  return "下一题 →";
+}
+
+function zhanVictoryCard(deck, restartFn, shuffleFn, backFn) {
+  const rev = zhanRevengeSlainCount(deck);
+  const firstTry = deck.base.length - rev;
+  return `<div class="card" style="text-align:center;padding:28px 20px;border:2px solid var(--good);">
+    <div style="font-size:40px;margin-bottom:8px;">🏆⚔️</div>
+    <div class="card-title" style="font-size:20px;margin-bottom:8px;">恭喜！本轮 ${deck.base.length} 道题已全部斩杀通关！</div>
+    <p class="muted" style="margin:0 0 16px;">做错过的题全部复仇重做并斩杀，真正做到每道题都不放过！</p>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+      <span class="tag good" style="font-size:13.5px;padding:6px 12px;">⚔️ 一次斩杀：${firstTry} 题</span>
+      <span class="tag warn" style="font-size:13.5px;padding:6px 12px;">🔥 复仇斩杀：${rev} 题</span>
+      <span class="tag purple" style="font-size:13.5px;padding:6px 12px;">🔁 累计回炉：${deck.requeueTotal} 次</span>
+    </div>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <button class="btn primary" onclick="${shuffleFn}">🔀 随机打乱再来一轮</button>
+      <button class="btn soft" onclick="${restartFn}">↺ 按原序重刷本轮</button>
+      <button class="btn" onclick="${backFn}">← 回看上一题</button>
+    </div>
+  </div>`;
+}
+
 let objFilter = "all";
 let calcFilter = "all";
-let objList = [...OBJECTIVE_75];
-let objIdx = 0;
-let objSession = {};
+let objDeck = createZhanDeck(OBJECTIVE_75);
 let objWrongSet = new Set();
+
+function isZhanOn() {
+  return STATE.zhanMode !== false;
+}
+
+function toggleZhanMode() {
+  STATE.zhanMode = !isZhanOn();
+  if (STATE.zhanMode) zhanSyncUnslain(objDeck);
+  saveStore();
+  renderPractice();
+}
 
 function switchPractice(mode) {
   pMode = mode;
@@ -278,15 +448,15 @@ function renderPractice() {
 
 function setObjFilter(f) {
   objFilter = f;
-  if (f === "all") objList = [...OBJECTIVE_75];
-  else if (f === "review") objList = OBJECTIVE_75.filter(x => x.review);
-  else if (f === "pastexam") objList = OBJECTIVE_75.filter(x => x.pastExam);
-  else if (f === "wrong") objList = [...objWrongSet];
-  else if (f === "judge") objList = OBJECTIVE_75.filter(x => x.type === "judge");
-  else if (f === "single") objList = OBJECTIVE_75.filter(x => x.type === "single");
-  else objList = OBJECTIVE_75.filter(x => x.ch === f);
-  objIdx = 0;
-  objSession = {};
+  let list;
+  if (f === "all") list = [...OBJECTIVE_75];
+  else if (f === "review") list = OBJECTIVE_75.filter(x => x.review);
+  else if (f === "pastexam") list = OBJECTIVE_75.filter(x => x.pastExam);
+  else if (f === "wrong") list = [...objWrongSet];
+  else if (f === "judge") list = OBJECTIVE_75.filter(x => x.type === "judge");
+  else if (f === "single") list = OBJECTIVE_75.filter(x => x.type === "single");
+  else list = OBJECTIVE_75.filter(x => x.ch === f);
+  objDeck = createZhanDeck(list);
   renderPractice();
 }
 
@@ -296,19 +466,26 @@ function setCalcFilter(f) {
 }
 
 function shuffleObj() {
-  for (let i = objList.length - 1; i > 0; i--) {
+  const arr = [...objDeck.base];
+  for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [objList[i], objList[j]] = [objList[j], objList[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  objIdx = 0;
-  objSession = {};
+  objDeck = createZhanDeck(arr);
+  renderPractice();
+}
+
+function restartObj() {
+  objDeck = createZhanDeck(objDeck.base);
   renderPractice();
 }
 
 function renderObjectivePanel(container) {
-  const okCnt = Object.values(objSession).filter(x => x.done && x.ok).length;
-  const q = objList[objIdx];
-  const st = objSession[objIdx] || { done: false, ok: false, sel: "" };
+  const zhanOn = isZhanOn();
+  const pend = zhanPendingCount(objDeck);
+  const pct = objDeck.base.length
+    ? (zhanOn ? Math.round((objDeck.slain.size / objDeck.base.length) * 100) : Math.round(((objDeck.idx + 1) / objDeck.queue.length) * 100))
+    : 0;
   const revCnt = OBJECTIVE_75.filter(x => x.review).length;
   const pastCnt = OBJECTIVE_75.filter(x => x.pastExam).length;
   const judgeCnt = OBJECTIVE_75.filter(x => x.type === "judge").length;
@@ -316,7 +493,14 @@ function renderObjectivePanel(container) {
   const chCnt = chName => OBJECTIVE_75.filter(x => x.ch === chName).length;
 
   let cardHtml = `<div class="card">当前筛选暂无题目（如果选了“本轮错题”，说明你目前零失误！🎉）</div>`;
-  if (q) {
+  if (objDeck.finished) {
+    cardHtml = zhanVictoryCard(objDeck, "restartObj()", "shuffleObj()", "moveObj(-1)");
+  } else if (objDeck.queue.length) {
+    const q = objDeck.queue[objDeck.idx];
+    const st = objDeck.session[objDeck.idx] || { done: false, ok: false, sel: "" };
+    const prevWrong = objDeck.wrongCnt[String(q.id)] || 0;
+    const isRevenge = prevWrong > 0 && !st.done;
+
     const optHtml = `<div class="opts">${q.opts.map(o => {
       const k = q.type === "judge" ? o : o[0];
       let cls = "opt-btn";
@@ -327,29 +511,39 @@ function renderObjectivePanel(container) {
       return `<button class="${cls}" onclick="pickObjSingle('${k}')">${escapeHtml(o)}</button>`;
     }).join("")}</div>`;
 
-    cardHtml = `<div class="q-card">
+    cardHtml = `<div class="q-card" style="${isRevenge ? "border-left:4px solid var(--bad);" : ""}">
       <div class="q-meta">
-        <span class="tag rose">第 ${objIdx + 1} / ${objList.length} 题（题库 #${q.id}）</span>
+        <span class="tag rose">队列 ${objDeck.idx + 1} / ${objDeck.queue.length}（题库 #${q.id}）</span>
         <span class="tag purple">${q.ch}</span>
         <span class="tag">${q.type === "judge" ? "判断题" : "单选题"}</span>
         ${q.pastExam ? '<span class="tag gold">⭐ 上届黄标真题</span>' : (q.review ? '<span class="tag warn">🔥 考后复盘/模拟卷新增</span>' : '')}
+        ${isRevenge ? `<span class="tag bad" style="font-weight:700;">🔁 回炉复仇题（已错 ${prevWrong} 次 · 做对即斩！）</span>` : ""}
+        ${STATE.objOk?.[q.id] ? '<span class="tag good">✅ 累计已斩</span>' : ""}
         ${q.src ? `<span class="muted" style="font-size:12px;">${escapeHtml(q.src)}</span>` : ""}
       </div>
       <div class="q-stem">${escapeHtml(q.q)}</div>
       ${q.svg ? `<div class="svg-box q-svg-wrap">${q.svg}</div>` : ""}
       ${optHtml}
-      <div class="exp-box ${st.done ? "show" : ""}"><b>正确答案：</b>${escapeHtml(q.ans)}<br/><b>解析：</b>${escapeHtml(q.exp)}</div>
+      <div class="exp-box ${st.done ? "show" : ""}" style="${st.done ? (st.ok ? "border-left-color:var(--good);background:var(--good-soft);" : "border-left-color:var(--bad);background:var(--bad-soft);") : ""}">
+        ${zhanFeedbackBanner(st, zhanOn)}
+        <b>正确答案：</b>${escapeHtml(q.ans)}<br/><b>解析：</b>${escapeHtml(q.exp)}
+      </div>
     </div>
-    <div style="display:flex;justify-content:space-between;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <button class="btn" onclick="moveObj(-1)">← 上一题</button>
-      <button class="btn primary" onclick="moveObj(1)">下一题 →</button>
+      <span class="muted" style="font-size:12.5px;">已斩 ${objDeck.slain.size} / ${objDeck.base.length} 题${pend > 0 ? ` · 待复仇 ${pend} 题` : ""}</span>
+      <button class="btn primary" onclick="moveObj(1)">${zhanNextLabel(objDeck, st, zhanOn)}</button>
     </div>`;
   }
 
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
-        <div>本轮答对 <span class="tag good">${okCnt}</span> · 自动收错题 <span class="tag bad">${objWrongSet.size}</span></div>
+        <div>
+          <span class="tag good">⚔️ 本轮已斩 ${objDeck.slain.size} / ${objDeck.base.length}</span>
+          <span class="tag ${pend > 0 ? "bad" : "rose"}">🔁 待复仇 ${pend} 题</span>
+          <span class="tag purple">本轮曾错 ${objWrongSet.size} 题</span>
+        </div>
         <div class="filter-row">
           <select onchange="setObjFilter(this.value)">
             <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 ${OBJECTIVE_75.length} 道客观题</option>
@@ -366,26 +560,33 @@ function renderObjectivePanel(container) {
             <option value="第7章 填充与反走样" ${objFilter === "第7章 填充与反走样" ? "selected" : ""}>第7章 填充与反走样 (${chCnt("第7章 填充与反走样")})</option>
             <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷本轮错题 (${objWrongSet.size})</option>
           </select>
+          <button class="btn small ${zhanOn ? "good" : ""}" onclick="toggleZhanMode()">${zhanOn ? "⚔️ 斩题模式：开" : "📖 普通模式"}</button>
           <button class="btn small soft" onclick="shuffleObj()">🔀 随机打乱</button>
+          <button class="btn small" onclick="restartObj()">↺ 重开本轮</button>
         </div>
       </div>
-      <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${objList.length ? Math.round(((objIdx + 1) / objList.length) * 100) : 0}%"></div></div>
+      <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
     </div>
     ${cardHtml}
   `;
 }
 
 function pickObjSingle(k) {
-  if (objSession[objIdx]?.done) return;
-  const q = objList[objIdx];
+  const q = objDeck.queue[objDeck.idx];
+  if (!q) return;
   const ok = k === q.ans;
-  objSession[objIdx] = { done: true, ok, sel: k };
-  if (!ok) objWrongSet.add(q);
+  if (!zhanRecordAnswer(objDeck, isZhanOn(), q, ok, k)) return;
+  if (ok) {
+    if (!STATE.objOk) STATE.objOk = {};
+    STATE.objOk[q.id] = true;
+    saveStore();
+  } else {
+    objWrongSet.add(q);
+  }
   renderPractice();
 }
 function moveObj(d) {
-  if (!objList.length) return;
-  objIdx = (objIdx + d + objList.length) % objList.length;
+  zhanMove(objDeck, d, isZhanOn());
   renderPractice();
 }
 
@@ -694,7 +895,7 @@ function buildSearchIndex() {
     type: "📝 客观题 #" + q.id, title: `[${q.ch}] ${q.q.slice(0, 46)}`,
     text: q.ch + " " + q.q + " " + q.exp,
     action: () => {
-      objFilter = "all"; objList = [...OBJECTIVE_75]; objIdx = i;
+      objFilter = "all"; objDeck = createZhanDeck(OBJECTIVE_75); objDeck.idx = i;
       switchPractice("objective"); goView("practice");
     }
   }));
