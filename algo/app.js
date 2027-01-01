@@ -85,8 +85,12 @@ function renderHome() {
   }
   const statObj = document.getElementById("stat-obj-cnt");
   const statBig = document.getElementById("stat-big-cnt");
+  const tabMcq = document.getElementById("tab-mcq-cnt");
+  const tabTf = document.getElementById("tab-tf-cnt");
   if (statObj) statObj.textContent = MCQ_BANK.length + TF_BANK.length;
   if (statBig) statBig.textContent = BIG_PROBLEMS.length;
+  if (tabMcq) tabMcq.textContent = MCQ_BANK.length;
+  if (tabTf) tabTf.textContent = TF_BANK.length;
   renderPlan();
 }
 
@@ -288,6 +292,7 @@ let mcqIdx = 0;
 let mcqSession = {};
 
 let tfCat = "all";
+let tfSrc = "all";
 let tfList = [];
 let tfIdx = 0;
 let tfSession = {};
@@ -305,6 +310,7 @@ function rebuildMcqList() {
     if (mcqCat !== "all" && q.cat !== mcqCat) return false;
     if (mcqSrc === "guide" && !q.src.includes("指导书")) return false;
     if (mcqSrc === "choice" && !q.src.includes("选择判断")) return false;
+    if (mcqSrc === "supplement" && !q.src.startsWith("补充·")) return false;
     return true;
   });
   mcqIdx = 0;
@@ -312,7 +318,12 @@ function rebuildMcqList() {
 }
 
 function rebuildTfList() {
-  tfList = TF_BANK.filter(q => tfCat === "all" || q.cat === tfCat);
+  tfList = TF_BANK.filter(q => {
+    if (tfCat !== "all" && q.cat !== tfCat) return false;
+    if (tfSrc === "orig" && q.src.startsWith("补充·")) return false;
+    if (tfSrc === "supplement" && !q.src.startsWith("补充·")) return false;
+    return true;
+  });
   tfIdx = 0;
   tfSession = {};
 }
@@ -375,6 +386,10 @@ function renderMcqPanel(container) {
     </div>`;
   }
 
+  const suppMcqCnt = MCQ_BANK.filter(x => x.src.startsWith("补充·")).length;
+  const guideMcqCnt = MCQ_BANK.filter(x => x.src.includes("指导书")).length;
+  const choiceMcqCnt = MCQ_BANK.filter(x => x.src.includes("选择判断")).length;
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
@@ -382,8 +397,9 @@ function renderMcqPanel(container) {
         <div class="filter-row">
           <select onchange="mcqSrc=this.value;rebuildMcqList();renderPractice()">
             <option value="all" ${mcqSrc === "all" ? "selected" : ""}>全部来源 (${MCQ_BANK.length})</option>
-            <option value="guide" ${mcqSrc === "guide" ? "selected" : ""}>⭐ 任务指导书原题</option>
-            <option value="choice" ${mcqSrc === "choice" ? "selected" : ""}>选择判断补充原题</option>
+            <option value="supplement" ${mcqSrc === "supplement" ? "selected" : ""}>✨ 仅刷最新补充题库 (${suppMcqCnt})</option>
+            <option value="guide" ${mcqSrc === "guide" ? "selected" : ""}>⭐ 任务指导书原题 (${guideMcqCnt})</option>
+            <option value="choice" ${mcqSrc === "choice" ? "selected" : ""}>选择判断原题 (${choiceMcqCnt})</option>
           </select>
           <select onchange="mcqCat=this.value;rebuildMcqList();renderPractice()">
             <option value="all" ${mcqCat === "all" ? "selected" : ""}>全部专题</option>
@@ -429,7 +445,7 @@ function jumpMcq(v) {
 }
 
 function renderTfPanel(container) {
-  if (!tfList.length && tfCat === "all") rebuildTfList();
+  if (!tfList.length && tfCat === "all" && tfSrc === "all") rebuildTfList();
   const okCnt = Object.values(tfSession).filter(x => x.done && x.ok).length;
   const doneCnt = Object.values(tfSession).filter(x => x.done).length;
   const q = tfList[tfIdx];
@@ -471,13 +487,21 @@ function renderTfPanel(container) {
     </div>`;
   }
 
+  const suppTfCnt = TF_BANK.filter(x => x.src.startsWith("补充·")).length;
+  const origTfCnt = TF_BANK.length - suppTfCnt;
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
         <div>本轮已答 <b>${doneCnt}</b> · 答对 <span class="tag good">${okCnt}</span> · 累计掌握 <span class="tag blue">${Object.keys(STATE.tfDoneOk || {}).length}/${TF_BANK.length}</span></div>
         <div class="filter-row">
+          <select onchange="tfSrc=this.value;rebuildTfList();renderPractice()">
+            <option value="all" ${tfSrc === "all" ? "selected" : ""}>全部来源 (${TF_BANK.length})</option>
+            <option value="supplement" ${tfSrc === "supplement" ? "selected" : ""}>✨ 仅刷最新补充题库 (${suppTfCnt})</option>
+            <option value="orig" ${tfSrc === "orig" ? "selected" : ""}>原选择判断题库 (${origTfCnt})</option>
+          </select>
           <select onchange="tfCat=this.value;rebuildTfList();renderPractice()">
-            <option value="all" ${tfCat === "all" ? "selected" : ""}>全部专题 (${TF_BANK.length})</option>
+            <option value="all" ${tfCat === "all" ? "selected" : ""}>全部专题</option>
             <option value="基础与复杂度" ${tfCat === "基础与复杂度" ? "selected" : ""}>基础与复杂度</option>
             <option value="分治与排序" ${tfCat === "分治与排序" ? "selected" : ""}>分治与排序查找</option>
             <option value="动态规划" ${tfCat === "动态规划" ? "selected" : ""}>动态规划</option>
@@ -780,7 +804,7 @@ function buildSearchIndex() {
     type: "✔️ 原题判断", title: `[${t.src}] ${t.q.slice(0, 44)}`,
     text: t.q + " " + t.exp + " " + t.src,
     action: () => {
-      tfCat = "all"; rebuildTfList();
+      tfCat = "all"; tfSrc = "all"; rebuildTfList();
       const pos = tfList.findIndex(x => x.id === t.id);
       tfIdx = pos >= 0 ? pos : 0;
       switchPractice("tf");

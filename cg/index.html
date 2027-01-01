@@ -25,7 +25,7 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
         <div class="overall-meta">
-          <span id="overall-detail">章节 0/7 · 记忆卡 0/24 · 大题 0/16</span>
+          <span id="overall-detail">章节 0/7 · 记忆卡 0/40 · 大题 0/36</span>
         </div>
       </div>
 
@@ -41,9 +41,9 @@
         <button class="nav-item" data-view="lab" data-labtab="bezier">〰️ 三次 Bezier &amp; 欧拉公式校验</button>
 
         <div class="nav-group">记忆与实战刷题</div>
-        <button class="nav-item" data-view="flash">🃏 概念公式与口诀翻牌卡 (24张)</button>
-        <button class="nav-item" data-view="practice">🔥 刷题中心 (75客观题 + 16大题)</button>
-        <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场</button>
+        <button class="nav-item" data-view="flash">🃏 概念公式与口诀翻牌卡 (<span id="nav-flash-cnt">40</span>张)</button>
+        <button class="nav-item" data-view="practice">🔥 刷题中心 (<span id="nav-obj-cnt">150</span>客观题 + <span id="nav-calc-cnt">36</span>大题)</button>
+        <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场 (真实分值)</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -73,24 +73,93 @@
         <section id="view-home" class="view active">
           <div class="hero-card">
             <div class="hero-left">
-              <div class="hero-badge">🎓 期末收官压轴战 · 距 2027-01-08 还剩 11 天 · 100% 离线可用</div>
+              <div class="hero-badge">🎓 期末收官压轴战 · 🔥 已纳入 2025-2026 上届真实考后复盘 + 3套教材模拟卷 · 100% 离线可用</div>
               <h1>《计算机图形学》期末零基础一站式复习总站</h1>
-              <p>完整吃透彭昌猛老师全部 <strong>11 份课件（473 页 PPT + 隐藏板书讲稿 + MathType 原版矩阵公式）</strong>：从实体造型、曲线曲面、2D/3D 齐次变换、三维观察与投影，到裁剪、光栅化、扫描线 AET 与反走样，全部拆解为零基础大白话、高清 SVG 图解、4 大实时交互实验室与全真考场。</p>
+              <p>完整吃透彭昌猛老师全部 <strong>11 份课件（473 页 PPT + 隐藏板书讲稿 + MathType 原版矩阵公式）</strong> 并全量融合<strong>2025-2026 上届考后复盘真题（练习题一/二 + 教材 3 套模拟卷 + 黄标原题与排雷纠错）</strong>，全部拆解为零基础大白话、高清 SVG 图解、4 大实时交互实验室与真实分值全真考场。</p>
               <div class="exam-strip">
                 <span>📅 考试时间：<b>2027-01-08 09:00–11:00</b>（120 分钟卷面闭卷）</span>
                 <span>📍 考场座位：<b>雅安校区 10-A409 · 座位 121</b></span>
               </div>
               <div class="hero-actions">
-                <button class="btn primary" onclick="goView('chapters', 0)">🚀 从第 1 章零基础开啃</button>
-                <button class="btn soft" onclick="goView('lab', 'raster')">🎨 玩转光栅化 / 裁剪 / 矩阵实验室</button>
-                <button class="btn soft" onclick="goView('practice')">🔥 刷 75 客观题 + 16 推导大题</button>
+                <button class="btn primary" onclick="jumpCalc('review')">🔥 直奔上届考后复盘计算大题</button>
+                <button class="btn soft" onclick="jumpObj('pastexam')">⭐ 速刷 8 道上届黄标真题</button>
+                <button class="btn soft" onclick="goView('mock')">⏱️ 100分真实分值模考</button>
+                <button class="btn soft" onclick="goView('chapters', 0)">📖 从第 1 章开啃</button>
               </div>
             </div>
             <div class="hero-stats">
-              <div class="stat-tile"><div class="stat-num">11讲</div><div class="stat-lbl">473 页 PPT 全吃透</div></div>
+              <div class="stat-tile"><div class="stat-num">70分</div><div class="stat-lbl">上届计算大题占比 (7×10)</div></div>
+              <div class="stat-tile"><div class="stat-num" id="hero-obj-calc">150+36</div><div class="stat-lbl">客观题 + 手算推导大题</div></div>
+              <div class="stat-tile"><div class="stat-num" id="hero-flash-cnt">40张</div><div class="stat-lbl">概念 / 名词 / 简答记忆卡</div></div>
               <div class="stat-tile"><div class="stat-num">4大</div><div class="stat-lbl">交互式可视化实验室</div></div>
-              <div class="stat-tile"><div class="stat-num">75+16</div><div class="stat-lbl">客观题 + 计算推导大题</div></div>
-              <div class="stat-tile"><div class="stat-num">11天</div><div class="stat-lbl">距 1月8日 期末压轴考</div></div>
+            </div>
+          </div>
+
+          <!-- 2025-2026 REAL PAST-EXAM ALERT CARD -->
+          <div class="card review-alert-card">
+            <div class="card-header-row">
+              <div>
+                <div class="card-title" style="margin:0;color:var(--bad);">🔥 2025-2026 上届真实考后复盘预警（原题已全部入库 + 排雷完毕！）</div>
+                <p class="muted" style="margin:4px 0 0;">上届学长考后实录：<b>“考试考到的原题已经标记出来了，有些只是数据不一样。”</b> 整张卷子<strong>计算大题独占 70 分</strong>，务必把下面 7 类大题和黄标名词/简答练到闭眼满分！</p>
+              </div>
+              <button class="btn primary small" onclick="goView('mock')">⏱️ 进入真实分值模考 (10+10+10+70)</button>
+            </div>
+
+            <div class="score-bar real-score-bar" style="margin-top:12px;">
+              <div class="sb-seg seg-clip" style="width:10%" title="选择 1×10 = 10分">选择 10分</div>
+              <div class="sb-seg seg-model" style="width:10%" title="名词 2×5 = 10分">名词 10分</div>
+              <div class="sb-seg seg-raster" style="width:10%" title="简答 2×5 = 10分">简答 10分</div>
+              <div class="sb-seg seg-trans" style="width:70%" title="计算大题 7×10 = 70分">🔥 7 × 10 分计算大题 = 70 分（决胜核心！）</div>
+            </div>
+
+            <div class="pitfall-box" style="margin-top:12px;">
+              <strong>⚠️ 原复盘文档 3 处致命笔误已全部人工排雷修正：</strong>
+              ① 640×480、256 色帧缓存正确为 <code>640×480×8÷8 = 307,200 B = 300 KB</code>（原稿误写为 <code>30720 BYTE = 300M</code>）；
+              ② 绕 <code>(2, 5)</code> 逆时针转 <code>π/4</code> 原稿矩阵图左上角误印 <code>2+√2/2</code>、右上角误印 <code>−2+3√2/2</code>，已修正并过不动点验算；
+              ③ 练习题一种子填充原稿把坐标错写成 <code>(y, x)</code> 且推栈顺序与题干不符，已给出严格直角坐标 <code>(x, y)</code> 完整 13 步表！
+            </div>
+
+            <div class="jump-grid">
+              <div class="jump-box">
+                <div class="mini-head">① 选择题 · 1×10 = 10分（8 道黄标真题）</div>
+                <div class="jump-links">
+                  <button class="jump-chip gold" onclick="jumpObj('pastexam')">⭐ 一键刷全 8 道 PDF 黄标选择真题</button>
+                  <button class="jump-chip" onclick="jumpObj('review')">🔥 刷全部 75 道复盘 &amp; 模拟卷新增客观题</button>
+                </div>
+                <div class="muted" style="font-size:12px;margin-top:6px;">含：3D编码6位 / 透视图正误 / 灭点数辨析 / 1000&amp;1001简弃 / 齐次不唯一 / 3D平移最多7非零 / 错切畸变 / 设备坐标系 + 练习题一全部14填空转化</div>
+              </div>
+
+              <div class="jump-box">
+                <div class="mini-head">② 名词解释 · 2×5 = 10分（黄标 2 词）</div>
+                <div class="jump-links">
+                  <button class="jump-chip gold" onclick="jumpFlashById('f25')">⭐ 黄标：图形</button>
+                  <button class="jump-chip gold" onclick="jumpFlashById('f26')">⭐ 黄标：像素图</button>
+                  <button class="jump-chip" onclick="jumpFlashReview()">🃏 其余 5 词（区域填充/扫描线/投影/拟合/自由曲线）</button>
+                </div>
+              </div>
+
+              <div class="jump-box">
+                <div class="mini-head">③ 简答题 · 2×5 = 10分（黄标 2 题）</div>
+                <div class="jump-links">
+                  <button class="jump-chip gold" onclick="jumpFlashById('f32')">⭐ 黄标：二维编码裁剪端点编码</button>
+                  <button class="jump-chip gold" onclick="jumpFlashById('f33')">⭐ 黄标：扫描线填充四步骤</button>
+                  <button class="jump-chip" onclick="jumpFlashReview()">🃏 其余 7 道必背简答（连贯性/投影/反射光等）</button>
+                </div>
+              </div>
+
+              <div class="jump-box">
+                <div class="mini-head">④ 计算大题 · 7×10 = 70分（全 7 类黄标/红字直达）</div>
+                <div class="jump-links">
+                  <button class="jump-chip gold" onclick="jumpCalcById(17)">⭐ 多边形逐边裁剪 (练一)</button>
+                  <button class="jump-chip" onclick="jumpCalcById(18)">逐边裁剪换数 (练二)</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(19)">⭐ 帧缓存300KB/960KB排雷</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(20)">⭐ 定点缩放 (5,10)/(2,6)</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(22)">⭐ 绕点转π/4 (2,5)/(3,2)</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(24)">⭐ 种子点堆栈 (练一/练二)</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(26)">⭐ 黄标压轴 ET/AET建表</button>
+                  <button class="jump-chip gold" onclick="jumpCalcById(27)">⭐ 黄标 Bresenham (0,0)→(6,5)</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -346,13 +415,14 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🃏 核心概念 / 公式 / 算法口诀翻牌记忆卡（24 张）</div>
+                <div class="card-title">🃏 核心概念 / 名词解释 / 简答口诀翻牌记忆卡（<span id="f-head-cnt">40</span> 张）</div>
                 <p class="muted" style="margin:2px 0 0;">闭卷考试别死记硬背长段文字！只背<strong>橙色关键词骨架与核心公式</strong>，考场用自己话展开即可拿满分。快捷键：<code>Space</code> 翻转，<code>← / →</code> 切卡。</p>
               </div>
               <div class="filter-row">
-                <button class="btn soft" onclick="setFlashFilter('all')">全部 (24)</button>
-                <button class="btn warn" onclick="setFlashFilter('todo')">只看未掌握 (<span id="f-todo-cnt">24</span>)</button>
-                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/24</span>
+                <button class="btn soft" onclick="setFlashFilter('all')">全部 (<span id="f-all-cnt">40</span>)</button>
+                <button class="btn primary" onclick="setFlashFilter('review')">⭐ 上届考后复盘必背 (<span id="f-rev-cnt">16</span>)</button>
+                <button class="btn warn" onclick="setFlashFilter('todo')">只看未掌握 (<span id="f-todo-cnt">40</span>)</button>
+                <span class="pill good">已掌握 <span id="f-ok-cnt">0</span>/<span id="f-total-cnt">40</span></span>
               </div>
             </div>
           </div>
@@ -374,12 +444,12 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🔥 综合刷题实战中心（75 道高频客观题 + 16 道手算推导大题）</div>
-                <p class="muted" style="margin:2px 0 0;">100% 紧扣彭老师 11 份 PPT 考点与板书例题！自动收集本轮错题，计算大题支持一键送入可视化实验室核对每一步。</p>
+                <div class="card-title">🔥 综合刷题实战中心（<span id="p-obj-head">150</span> 道客观题 + <span id="p-calc-head">36</span> 道计算大题）</div>
+                <p class="muted" style="margin:2px 0 0;">融合彭老师 11 份 PPT 考点 + 2025-2026 上届考后复盘原题 + 教材 3 套模拟卷！支持筛选上届复盘新增与黄标真题，大题支持一键送入可视化实验室核对。</p>
               </div>
               <div class="seg-ctrl">
-                <button class="seg-btn active" data-pmode="objective" onclick="switchPractice('objective', this)">📝 75 道高频客观题</button>
-                <button class="seg-btn" data-pmode="calc" onclick="switchPractice('calc', this)">✏️ 16 道计算与推导大题</button>
+                <button class="seg-btn active" data-pmode="objective" onclick="switchPractice('objective', this)">📝 <span id="p-obj-tab">150</span> 道高频客观题</button>
+                <button class="seg-btn" data-pmode="calc" onclick="switchPractice('calc', this)">✏️ <span id="p-calc-tab">36</span> 道计算与推导大题</button>
               </div>
             </div>
           </div>
@@ -390,8 +460,8 @@
         <section id="view-mock" class="view">
           <div class="card mock-bar">
             <div>
-              <div class="card-title" style="margin:0;">⏱️ 计算机图形学期末全真模拟考场（120 分钟 · 100 分）</div>
-              <div class="muted" style="font-size:13px;">模拟 2027-01-08 卷面闭卷考核：判断15分 + 单选30分 + 填空速算10分 + 简答15分 + 综合计算填表大题30分</div>
+              <div class="card-title" style="margin:0;">⏱️ 计算机图形学期末全真模拟考场（120 分钟 · 100 分 · 上届真实分值）</div>
+              <div class="muted" style="font-size:13px;">精准校准 2025-2026 上届真实卷面分值：一、单选 10 题 (10分，含黄标真题) + 二、名词解释 2 题 (10分) + 三、简答 2 题 (10分) + 四、计算大题 7 题 (70分) = 100分</div>
             </div>
             <div class="timer-box">
               <span class="timer-display" id="mock-timer">120:00</span>

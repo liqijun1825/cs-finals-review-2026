@@ -52,7 +52,7 @@ function updateOverallProgress() {
   document.getElementById("overall-pct").textContent = pct + "%";
   document.getElementById("overall-bar").style.width = pct + "%";
   document.getElementById("overall-detail").textContent =
-    `章节 ${chCount}/${CHAPTERS.length} · 错题 ${mCount}/35 · 记忆卡 ${fCount}/16`;
+    `章节 ${chCount}/${CHAPTERS.length} · 错题 ${mCount}/${MISTAKES_35.length} · 记忆卡 ${fCount}/${FLASHCARDS.length}`;
 }
 
 // ========== HOME: TRAPS & STUDY PLAN ==========
@@ -264,7 +264,7 @@ function renderFlash() {
   const list = getFlashList();
   const stage = document.getElementById("flash-stage");
   if (!list.length) {
-    stage.innerHTML = `<div class="flash-card"><div class="flash-q">🎉 全部 16 张核心简答与口诀记忆卡已全部标记为【已牢记】！</div><p class="muted">可以点击上方「全部 (16)」随时抽查复习。</p></div>`;
+    stage.innerHTML = `<div class="flash-card"><div class="flash-q">🎉 全部 ${FLASHCARDS.length} 张核心简答与口诀记忆卡已全部标记为【已牢记】！</div><p class="muted">可以点击上方「全部 (${FLASHCARDS.length})」随时抽查复习。</p></div>`;
     return;
   }
   if (flashIdx >= list.length) flashIdx = 0;
@@ -317,7 +317,24 @@ let objWrongSet = new Set();
 
 function switchPractice(mode, btn) {
   pMode = mode;
+  if (mode === "objective" && objFilter === "new") {
+    objFilter = "all";
+    objList = [...OBJECTIVE_102];
+    objIdx = 0;
+    objSession = {};
+  }
   document.querySelectorAll("[data-pmode]").forEach(b => b.classList.toggle("active", b.dataset.pmode === mode));
+  renderPractice();
+}
+
+function openNewSampleDrill() {
+  pMode = "objective";
+  objFilter = "new";
+  objList = OBJECTIVE_102.filter(x => x.isNew);
+  objIdx = 0;
+  objSession = {};
+  document.querySelectorAll("[data-pmode]").forEach(b => b.classList.toggle("active", b.dataset.pmode === "newsample"));
+  goView("practice");
   renderPractice();
 }
 
@@ -427,10 +444,14 @@ function checkMFill(id) {
 function setObjFilter(f) {
   objFilter = f;
   if (f === "all") objList = [...OBJECTIVE_102];
+  else if (f === "new") objList = OBJECTIVE_102.filter(x => x.isNew);
   else if (f === "wrong") objList = [...objWrongSet];
   else objList = OBJECTIVE_102.filter(x => x.tag === f);
   objIdx = 0;
   objSession = {};
+  document.querySelectorAll("[data-pmode]").forEach(b => {
+    b.classList.toggle("active", b.dataset.pmode === (f === "new" ? "newsample" : "objective"));
+  });
   renderPractice();
 }
 
@@ -476,6 +497,7 @@ function renderObjectivePanel(container) {
       <div class="q-meta">
         <span class="tag blue">第 ${objIdx + 1} / ${objList.length} 题</span>
         <span class="tag purple">${q.tag}</span>
+        ${q.isNew ? '<span class="tag warn">✨ 新增补充</span>' : ""}
         <span class="tag">${q.type === "judge" ? "判断题" : q.type === "multi" ? "多选题" : "单选题"}</span>
       </div>
       <div class="q-stem">${q.q}</div>
@@ -488,17 +510,29 @@ function renderObjectivePanel(container) {
     </div>`;
   }
 
+  const totalObj = OBJECTIVE_102.length;
+  const newCnt = OBJECTIVE_102.filter(x => x.isNew).length;
+  const cnt2425 = OBJECTIVE_102.filter(x => x.tag === "24-25官方样题").length;
+  const cnt2021 = OBJECTIVE_102.filter(x => x.tag === "2021数据库题库").length;
+  const cntOutlook = OBJECTIVE_102.filter(x => x.tag === "考前展望").length;
+  const cntJudge = OBJECTIVE_102.filter(x => x.tag === "高频判断").length;
+  const cntSingle = OBJECTIVE_102.filter(x => x.tag === "高频单选").length;
+  const cntMulti = OBJECTIVE_102.filter(x => x.tag === "多选强化").length;
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
         <div>本轮答对 <span class="tag good">${okCnt}</span> · 自动收错题 <span class="tag bad">${objWrongSet.size}</span></div>
         <div class="filter-row">
           <select onchange="setObjFilter(this.value)">
-            <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 102 题</option>
-            <option value="考前展望" ${objFilter === "考前展望" ? "selected" : ""}>⭐ 考前展望原题 (22)</option>
-            <option value="高频判断" ${objFilter === "高频判断" ? "selected" : ""}>高频判断题 (30)</option>
-            <option value="高频单选" ${objFilter === "高频单选" ? "selected" : ""}>高频单选题 (40)</option>
-            <option value="多选强化" ${objFilter === "多选强化" ? "selected" : ""}>高频多选题 (10)</option>
+            <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 ${totalObj} 题</option>
+            <option value="new" ${objFilter === "new" ? "selected" : ""}>✨ 仅刷最新补充样题 (${newCnt})</option>
+            <option value="24-25官方样题" ${objFilter === "24-25官方样题" ? "selected" : ""}>📘 24-25官方样题 (${cnt2425})</option>
+            <option value="2021数据库题库" ${objFilter === "2021数据库题库" ? "selected" : ""}>📗 2021数据库题库精选 (${cnt2021})</option>
+            <option value="考前展望" ${objFilter === "考前展望" ? "selected" : ""}>⭐ 考前展望原题 (${cntOutlook})</option>
+            <option value="高频判断" ${objFilter === "高频判断" ? "selected" : ""}>高频判断题 (${cntJudge})</option>
+            <option value="高频单选" ${objFilter === "高频单选" ? "selected" : ""}>高频单选题 (${cntSingle})</option>
+            <option value="多选强化" ${objFilter === "多选强化" ? "selected" : ""}>高频多选题 (${cntMulti})</option>
             <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷本轮错题 (${objWrongSet.size})</option>
           </select>
           <button class="btn small soft" onclick="shuffleObj()">🔀 随机打乱</button>
@@ -773,6 +807,22 @@ function buildSearchIndex() {
   FLASHCARDS.forEach((f, i) => idx.push({ type: "🃏 简答记忆卡", title: f.q, text: f.q + " " + f.kw + " " + f.a, action: () => { flashFilter = "all"; flashIdx = i; renderFlash(); goView("flash"); } }));
   SQL_BANK.forEach(s => idx.push({ type: "💻 SQL #" + s.id, title: `[${s.scene}] ${s.q}`, text: s.q + " " + s.sql + " " + s.schema + " " + s.kind, action: () => { document.getElementById("sql-scene").value = s.scene; document.getElementById("sql-kind").value = "all"; renderSqlList(); goView("sql"); setTimeout(() => document.getElementById("sql-card-" + s.id)?.scrollIntoView({ behavior: "smooth", block: "center" }), 120); } }));
   ER_SETS.forEach((e, i) => idx.push({ type: "🗺️ E-R大题", title: e.title, text: e.title + " " + e.qas.map(x => x.q + x.a).join(" "), action: () => { selectEr(i); goView("er"); } }));
+  OBJECTIVE_102.forEach((q, i) => {
+    const plain = q.q.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    idx.push({
+      type: `📝 客观题 [${q.tag}]`,
+      title: plain.slice(0, 52),
+      text: plain + " " + q.opts.join(" ") + " " + q.exp + " " + q.tag,
+      action: () => {
+        objFilter = "all";
+        objList = [...OBJECTIVE_102];
+        objIdx = i;
+        objSession = {};
+        switchPractice("objective");
+        goView("practice");
+      }
+    });
+  });
   return idx;
 }
 

@@ -25,7 +25,7 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="overall-bar"></div></div>
         <div class="overall-meta">
-          <span id="overall-detail">章节 0/7 · 大题 0/16 · 卡 0/54 · 题 0/262</span>
+          <span id="overall-detail">章节 0/7 · 大题 0/16 · 卡 0/54 · 题 0/267</span>
         </div>
       </div>
 
@@ -40,7 +40,7 @@
 
         <div class="nav-group">记忆与实战刷题</div>
         <button class="nav-item" data-view="flash">🃏 54张简答与名词翻牌卡</button>
-        <button class="nav-item" data-view="practice">🔥 262道高频客观题刷题中心</button>
+        <button class="nav-item" data-view="practice">🔥 267道高频客观题刷题中心</button>
         <button class="nav-item" data-view="mock">⏱️ 120分钟全真模拟考场</button>
       </nav>
 
@@ -78,7 +78,7 @@
                 <span class="exam-chip">📍 雅安校区 10-B303 · 座位 37（上机考核）</span>
                 <span class="exam-chip" id="countdown-chip">⏳ 距考约 9 天（2026-12-28 起冲刺）</span>
               </div>
-              <p>完整整合《计组复习参考最终版》、陈晓燕老师期末重点笔记、两段《最后一节课录音》压轴提示，以及<strong>补充 26 道老师版精简必背简答、题库 A + 题库 B 与 677 题汇总去重核验后的 262 道客观题</strong>，全套拆成零基础大白话图解、4 合 1 步步演算实验室、16 道官方/拓展计算大题与全真模考。</p>
+              <p>完整整合《计组复习参考最终版》、陈晓燕老师期末重点笔记、两段《最后一节课录音》压轴提示，以及<strong>补充 26 道老师版精简必背简答、题库 A + 题库 B 与复习要点核验后的 267 道客观题</strong>，全套拆成零基础大白话图解、4 合 1 步步演算实验室、16 道官方/拓展计算大题与全真模考。</p>
               <div class="hero-actions">
                 <button class="btn primary" onclick="goView('chapters', 0)">🚀 从第 1 章零基础入门</button>
                 <button class="btn soft" onclick="goView('lab')">🧮 打开 4合1 计组演算实验室</button>
@@ -87,7 +87,7 @@
             </div>
             <div class="hero-stats">
               <div class="stat-tile"><div class="stat-num">10+6</div><div class="stat-lbl">官方参考+拓展大题</div></div>
-              <div class="stat-tile"><div class="stat-num">262</div><div class="stat-lbl">道核验高频客观题</div></div>
+              <div class="stat-tile"><div class="stat-num">267</div><div class="stat-lbl">道核验高频客观题</div></div>
               <div class="stat-tile"><div class="stat-num">54</div><div class="stat-lbl">张简答(含26精简)</div></div>
               <div class="stat-tile"><div class="stat-num">4合1</div><div class="stat-lbl">交互式步步演算器</div></div>
             </div>
@@ -118,7 +118,7 @@
               </div>
               <div class="mini-box">
                 <div class="mini-head">④ 选择题（约 40 题）</div>
-                <p>第 3 章（移位、一位乘、Booth、恢复余数、CLA、标志位）以及总线仲裁、中断/DMA 优先以选择题考查，刷透本站 262 题库（含最新补充题库 A+B 全量纠错版）即可稳拿 35+！</p>
+                <p>第 3 章（移位、一位乘、Booth、恢复余数、CLA、标志位）以及总线仲裁、中断/DMA 优先以选择题考查，刷透本站 267 题库（含最新补充题库 A+B 与复习要点全量纠错版）即可稳拿 35+！</p>
               </div>
             </div>
           </div>
@@ -456,23 +456,23 @@
           </div>
         </section>
 
-        <!-- VIEW 6: PRACTICE CENTER (262 MCQS) -->
+        <!-- VIEW 6: PRACTICE CENTER (267 MCQS) -->
         <section id="view-practice" class="view">
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🔥 262 道高频客观题刷题中心（原 120 题 + 补充题库 A/B 去重纠错 142 题）</div>
+                <div class="card-title">🔥 267 道高频客观题刷题中心（原 120 题 + 补充题库 A/B 与复习要点 147 题）</div>
                 <p class="muted" style="margin:2px 0 0;">每题均已人工核验答案、修复原卷乱序/错标并配白话解析，答错自动进入【专属错题本】并保留你原有的刷题记录！</p>
               </div>
               <div class="filter-row">
-                <span class="pill good" id="prac-ok-pill">累计攻克 0/262</span>
+                <span class="pill good" id="prac-ok-pill">累计攻克 0/267</span>
                 <span class="tag bad" id="prac-wrong-pill">错题本 0 题</span>
               </div>
             </div>
             <div class="filter-row" style="margin-top:12px;">
               <select id="prac-ch" onchange="setPracticeFilter(this.value)">
-                <option value="all">全部 262 道核验客观题</option>
-                <option value="supplement">✨ 仅刷最新补充题库 A+B (142题)</option>
+                <option value="all">全部 267 道核验客观题</option>
+                <option value="supplement">✨ 仅刷最新补充题库 A+B+要点 (147题)</option>
                 <option value="第1章 概述与性能">第1章 概述与性能</option>
                 <option value="第2章 数据表示与校验">第2章 数据表示与校验</option>
                 <option value="第3章 运算方法与ALU">第3章 运算方法与ALU</option>

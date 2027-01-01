@@ -145,11 +145,64 @@ function toggleChapterDone(chId) {
   selectChapter(activeChapterIdx);
 }
 
+function syncDynamicCounts() {
+  const objTotal = OBJECTIVE_75.length;
+  const flashTotal = FLASHCARDS.length;
+  const calcTotal = CALC_16.length;
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt("nav-flash-cnt", flashTotal);
+  setTxt("nav-obj-cnt", objTotal);
+  setTxt("nav-calc-cnt", calcTotal);
+  setTxt("hero-obj-calc", `${objTotal}+${calcTotal}`);
+  setTxt("hero-flash-cnt", `${flashTotal}张`);
+  setTxt("f-head-cnt", flashTotal);
+  setTxt("f-all-cnt", flashTotal);
+  setTxt("f-total-cnt", flashTotal);
+  setTxt("f-rev-cnt", FLASHCARDS.filter(c => c.cat === "⭐ 上届考后复盘必背").length);
+  setTxt("p-obj-head", objTotal);
+  setTxt("p-calc-head", calcTotal);
+  setTxt("p-obj-tab", objTotal);
+  setTxt("p-calc-tab", calcTotal);
+}
+
+// ========== HOME QUICK-JUMP HELPERS ==========
+function jumpObj(filterKey) {
+  setObjFilter(filterKey);
+  switchPractice("objective");
+  goView("practice");
+}
+function jumpFlashReview() {
+  flashFilter = "review";
+  flashIdx = 0;
+  renderFlash();
+  goView("flash");
+}
+function jumpFlashById(fid) {
+  flashFilter = "all";
+  const i = FLASHCARDS.findIndex(c => c.id === fid);
+  flashIdx = i >= 0 ? i : 0;
+  renderFlash();
+  goView("flash");
+}
+function jumpCalc(filterKey) {
+  calcFilter = filterKey || "all";
+  switchPractice("calc");
+  goView("practice");
+}
+function jumpCalcById(cid) {
+  calcFilter = "all";
+  switchPractice("calc");
+  goView("practice");
+  setTimeout(() => document.getElementById("calc-card-" + cid)?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+}
+
 // ========== VIEW 4: FLASHCARDS ==========
 let flashFilter = "all";
 let flashIdx = 0;
 function getFlashList() {
-  return flashFilter === "todo" ? FLASHCARDS.filter(c => !STATE.flashMaster[c.id]) : FLASHCARDS;
+  if (flashFilter === "todo") return FLASHCARDS.filter(c => !STATE.flashMaster[c.id]);
+  if (flashFilter === "review") return FLASHCARDS.filter(c => c.cat === "⭐ 上届考后复盘必背");
+  return FLASHCARDS;
 }
 function setFlashFilter(m) { flashFilter = m; flashIdx = 0; renderFlash(); }
 function renderFlash() {
@@ -171,6 +224,7 @@ function renderFlash() {
       <div class="q-meta">
         <span class="tag rose">卡片 ${flashIdx + 1} / ${list.length}</span>
         <span class="tag purple">${c.cat}</span>
+        ${c.pastExam ? '<span class="tag gold">⭐ 上届黄标真题</span>' : ''}
         ${isOk ? '<span class="tag good">✅ 已牢记</span>' : '<span class="tag warn">待背诵</span>'}
       </div>
       <div class="flash-q">${escapeHtml(c.q)}</div>
@@ -204,6 +258,7 @@ function markFlash(ok) {
 // ========== VIEW 5: PRACTICE CENTER ==========
 let pMode = "objective";
 let objFilter = "all";
+let calcFilter = "all";
 let objList = [...OBJECTIVE_75];
 let objIdx = 0;
 let objSession = {};
@@ -224,12 +279,19 @@ function renderPractice() {
 function setObjFilter(f) {
   objFilter = f;
   if (f === "all") objList = [...OBJECTIVE_75];
+  else if (f === "review") objList = OBJECTIVE_75.filter(x => x.review);
+  else if (f === "pastexam") objList = OBJECTIVE_75.filter(x => x.pastExam);
   else if (f === "wrong") objList = [...objWrongSet];
   else if (f === "judge") objList = OBJECTIVE_75.filter(x => x.type === "judge");
   else if (f === "single") objList = OBJECTIVE_75.filter(x => x.type === "single");
   else objList = OBJECTIVE_75.filter(x => x.ch === f);
   objIdx = 0;
   objSession = {};
+  renderPractice();
+}
+
+function setCalcFilter(f) {
+  calcFilter = f;
   renderPractice();
 }
 
@@ -247,6 +309,11 @@ function renderObjectivePanel(container) {
   const okCnt = Object.values(objSession).filter(x => x.done && x.ok).length;
   const q = objList[objIdx];
   const st = objSession[objIdx] || { done: false, ok: false, sel: "" };
+  const revCnt = OBJECTIVE_75.filter(x => x.review).length;
+  const pastCnt = OBJECTIVE_75.filter(x => x.pastExam).length;
+  const judgeCnt = OBJECTIVE_75.filter(x => x.type === "judge").length;
+  const singleCnt = OBJECTIVE_75.filter(x => x.type === "single").length;
+  const chCnt = chName => OBJECTIVE_75.filter(x => x.ch === chName).length;
 
   let cardHtml = `<div class="card">当前筛选暂无题目（如果选了“本轮错题”，说明你目前零失误！🎉）</div>`;
   if (q) {
@@ -265,8 +332,11 @@ function renderObjectivePanel(container) {
         <span class="tag rose">第 ${objIdx + 1} / ${objList.length} 题（题库 #${q.id}）</span>
         <span class="tag purple">${q.ch}</span>
         <span class="tag">${q.type === "judge" ? "判断题" : "单选题"}</span>
+        ${q.pastExam ? '<span class="tag gold">⭐ 上届黄标真题</span>' : (q.review ? '<span class="tag warn">🔥 考后复盘/模拟卷新增</span>' : '')}
+        ${q.src ? `<span class="muted" style="font-size:12px;">${escapeHtml(q.src)}</span>` : ""}
       </div>
       <div class="q-stem">${escapeHtml(q.q)}</div>
+      ${q.svg ? `<div class="svg-box q-svg-wrap">${q.svg}</div>` : ""}
       ${optHtml}
       <div class="exp-box ${st.done ? "show" : ""}"><b>正确答案：</b>${escapeHtml(q.ans)}<br/><b>解析：</b>${escapeHtml(q.exp)}</div>
     </div>
@@ -282,16 +352,18 @@ function renderObjectivePanel(container) {
         <div>本轮答对 <span class="tag good">${okCnt}</span> · 自动收错题 <span class="tag bad">${objWrongSet.size}</span></div>
         <div class="filter-row">
           <select onchange="setObjFilter(this.value)">
-            <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 75 道高频题</option>
-            <option value="judge" ${objFilter === "judge" ? "selected" : ""}>仅判断题 (30题)</option>
-            <option value="single" ${objFilter === "single" ? "selected" : ""}>仅单选题 (45题)</option>
-            <option value="第1章 实体造型" ${objFilter === "第1章 实体造型" ? "selected" : ""}>第1章 实体造型 (10)</option>
-            <option value="第2章 曲线曲面" ${objFilter === "第2章 曲线曲面" ? "selected" : ""}>第2章 曲线曲面 (10)</option>
-            <option value="第3章 几何变换" ${objFilter === "第3章 几何变换" ? "selected" : ""}>第3章 几何变换 (12)</option>
-            <option value="第4章 观察与投影" ${objFilter === "第4章 观察与投影" ? "selected" : ""}>第4章 观察与投影 (15)</option>
-            <option value="第5章 图形裁剪" ${objFilter === "第5章 图形裁剪" ? "selected" : ""}>第5章 图形裁剪 (12)</option>
-            <option value="第6章 图元光栅化" ${objFilter === "第6章 图元光栅化" ? "selected" : ""}>第6章 图元光栅化 (8)</option>
-            <option value="第7章 填充与反走样" ${objFilter === "第7章 填充与反走样" ? "selected" : ""}>第7章 填充与反走样 (8)</option>
+            <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 ${OBJECTIVE_75.length} 道客观题</option>
+            <option value="review" ${objFilter === "review" ? "selected" : ""}>⭐ 仅刷上届复盘与模拟卷新增 (${revCnt}题)</option>
+            <option value="pastexam" ${objFilter === "pastexam" ? "selected" : ""}>🔥 仅刷上届黄标真题 (${pastCnt}题)</option>
+            <option value="judge" ${objFilter === "judge" ? "selected" : ""}>仅判断题 (${judgeCnt}题)</option>
+            <option value="single" ${objFilter === "single" ? "selected" : ""}>仅单选题 (${singleCnt}题)</option>
+            <option value="第1章 实体造型" ${objFilter === "第1章 实体造型" ? "selected" : ""}>第1章 实体造型 (${chCnt("第1章 实体造型")})</option>
+            <option value="第2章 曲线曲面" ${objFilter === "第2章 曲线曲面" ? "selected" : ""}>第2章 曲线曲面 (${chCnt("第2章 曲线曲面")})</option>
+            <option value="第3章 几何变换" ${objFilter === "第3章 几何变换" ? "selected" : ""}>第3章 几何变换 (${chCnt("第3章 几何变换")})</option>
+            <option value="第4章 观察与投影" ${objFilter === "第4章 观察与投影" ? "selected" : ""}>第4章 观察与投影 (${chCnt("第4章 观察与投影")})</option>
+            <option value="第5章 图形裁剪" ${objFilter === "第5章 图形裁剪" ? "selected" : ""}>第5章 图形裁剪 (${chCnt("第5章 图形裁剪")})</option>
+            <option value="第6章 图元光栅化" ${objFilter === "第6章 图元光栅化" ? "selected" : ""}>第6章 图元光栅化 (${chCnt("第6章 图元光栅化")})</option>
+            <option value="第7章 填充与反走样" ${objFilter === "第7章 填充与反走样" ? "selected" : ""}>第7章 填充与反走样 (${chCnt("第7章 填充与反走样")})</option>
             <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷本轮错题 (${objWrongSet.size})</option>
           </select>
           <button class="btn small soft" onclick="shuffleObj()">🔀 随机打乱</button>
@@ -319,18 +391,37 @@ function moveObj(d) {
 
 function renderCalcPanel(container) {
   const doneCnt = Object.values(STATE.calcDone || {}).filter(Boolean).length;
+  const revCnt = CALC_16.filter(a => a.tag === "review").length;
+  const mockCnt = CALC_16.filter(a => a.tag === "mocksim").length;
+  const coreCnt = CALC_16.filter(a => !a.tag).length;
+
+  let list = CALC_16;
+  if (calcFilter === "review") list = CALC_16.filter(a => a.tag === "review");
+  else if (calcFilter === "mocksim") list = CALC_16.filter(a => a.tag === "mocksim");
+  else if (calcFilter === "core16") list = CALC_16.filter(a => !a.tag);
+  else if (calcFilter === "todo") list = CALC_16.filter(a => !STATE.calcDone[a.id]);
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
-        <div><strong>16 道期末计算 / 推导 / 填表大题精练</strong> · 已掌握 <span class="tag good">${doneCnt} / ${CALC_16.length}</span></div>
-        <span class="muted">建议先拿草稿纸独立手算，再展开参考步骤或点击“送入实验室”验证！</span>
+        <div><strong>${CALC_16.length} 道期末计算 / 推导 / 填表大题精练</strong> · 已掌握 <span class="tag good">${doneCnt} / ${CALC_16.length}</span></div>
+        <div class="filter-row">
+          <select onchange="setCalcFilter(this.value)">
+            <option value="all" ${calcFilter === "all" ? "selected" : ""}>全部 ${CALC_16.length} 道计算大题</option>
+            <option value="review" ${calcFilter === "review" ? "selected" : ""}>⭐ 上届考后复盘原题 (${revCnt}题)</option>
+            <option value="mocksim" ${calcFilter === "mocksim" ? "selected" : ""}>📘 教材模拟卷新增大题 (${mockCnt}题)</option>
+            <option value="core16" ${calcFilter === "core16" ? "selected" : ""}>📚 原版 PPT 经典大题 (${coreCnt}题)</option>
+            <option value="todo" ${calcFilter === "todo" ? "selected" : ""}>🔁 仅看未掌握 (${CALC_16.length - doneCnt}题)</option>
+          </select>
+        </div>
       </div>
     </div>
-    ${CALC_16.map(a => `
+    ${!list.length ? `<div class="card">🎉 当前筛选下的计算大题已全部标记掌握！</div>` : list.map(a => `
       <div class="q-card" id="calc-card-${a.id}">
         <div class="q-meta">
           <span class="tag rose">大题 #${a.id}</span>
           <span class="tag purple">${a.cat}</span>
+          ${a.pastExam ? '<span class="tag gold">⭐ 上届复盘原题</span>' : (a.tag === "mocksim" ? '<span class="tag blue">📘 模拟卷精选</span>' : '')}
           ${STATE.calcDone[a.id] ? '<span class="tag good">✅ 已掌握</span>' : ""}
           <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
             ${a.lab ? `<button class="btn small soft" onclick='sendToLab(${JSON.stringify(a.lab)})'>🧪 送入实验室验算</button>` : ""}
@@ -338,8 +429,10 @@ function renderCalcPanel(container) {
           </div>
         </div>
         <div class="q-stem">${escapeHtml(a.q)}</div>
+        ${a.svg ? `<div class="svg-box q-svg-wrap">${a.svg}</div>` : ""}
         <details class="fold">
-          <summary>👁️ 展开查看完整手算推导步骤</summary>
+          <summary>👁️ 展开查看完整手算推导步骤${a.ansSvg ? "（含高清图解）" : ""}</summary>
+          ${a.ansSvg ? `<div class="svg-box q-svg-wrap">${a.ansSvg}</div>` : ""}
           <div style="white-space:pre-wrap;font-size:14px;line-height:1.72;">${escapeHtml(a.a)}</div>
         </details>
       </div>
@@ -445,22 +538,8 @@ function renderMockPaper() {
   const p = document.getElementById("mock-paper");
   let html = "";
 
-  // I. Judge (15 * 1 = 15)
-  html += `<div class="card"><div class="card-title">一、判断题（共 15 题，每题 1 分，共 15 分 · 自动批改）</div>`;
-  MOCK_EXAM.judge.forEach((item, i) => {
-    html += `<div style="padding:10px 0;border-bottom:1px solid var(--border);">
-      <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(item.q)}</div>
-      <div style="display:flex;gap:14px;">
-        <label style="cursor:pointer;"><input type="radio" name="mj-${i}" value="正确" /> 正确 (√)</label>
-        <label style="cursor:pointer;"><input type="radio" name="mj-${i}" value="错误" /> 错误 (×)</label>
-      </div>
-      <div class="exp-box" id="mj-exp-${i}"></div>
-    </div>`;
-  });
-  html += `</div>`;
-
-  // II. Single (20 * 1.5 = 30)
-  html += `<div class="card"><div class="card-title">二、单项选择题（共 20 题，每题 1.5 分，共 30 分 · 自动批改）</div>`;
+  // I. Single (10 * 1 = 10)
+  html += `<div class="card"><div class="card-title">一、单项选择题（共 ${MOCK_EXAM.single.length} 题，每题 1 分，共 10 分 · 自动批改 · 含上届黄标真题）</div>`;
   MOCK_EXAM.single.forEach((item, i) => {
     html += `<div style="padding:11px 0;border-bottom:1px solid var(--border);">
       <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(item.q)}</div>
@@ -472,38 +551,43 @@ function renderMockPaper() {
   });
   html += `</div>`;
 
-  // III. Fill (5 * 2 = 10)
-  html += `<div class="card"><div class="card-title">三、填空与速算题（共 5 题，每题 2 分，共 10 分 · 自动批改）</div>`;
-  MOCK_EXAM.fill.forEach((item, i) => {
-    html += `<div style="padding:10px 0;border-bottom:1px solid var(--border);">
-      <div style="font-weight:600;margin-bottom:6px;">${escapeHtml(item.q)}</div>
-      <input type="text" id="mf-in-${i}" style="width:100%;max-width:420px;" placeholder="输入答案..." />
-      <div class="exp-box" id="mf-exp-${i}"></div>
-    </div>`;
-  });
-  html += `</div>`;
-
-  // IV. Essay (3 * 5 = 15)
-  html += `<div class="card"><div class="card-title">四、简答与概念辨析题（共 3 题，每题 5 分，共 15 分 · 对照标准自评）</div>`;
-  MOCK_EXAM.essay.forEach((item, i) => {
+  // II. Terms (2 * 5 = 10)
+  html += `<div class="card"><div class="card-title">二、名词解释（共 ${MOCK_EXAM.terms.length} 题，每题 5 分，共 10 分 · 对照标准自评）</div>`;
+  MOCK_EXAM.terms.forEach((item, i) => {
     html += `<div style="padding:12px 0;border-bottom:1px solid var(--border);">
       <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(item.q)}</div>
-      <textarea id="me-in-${i}" rows="4" style="width:100%;" placeholder="用关键词骨架 + 自己语言分点作答..."></textarea>
-      <div class="exp-box" id="me-exp-${i}">
-        <b>评分标准参考：</b><div style="white-space:pre-wrap;margin:6px 0;">${escapeHtml(item.ref)}</div>
+      <textarea id="mt-in-${i}" rows="3" style="width:100%;" placeholder="写出准确定义、构成要素与特点..."></textarea>
+      <div class="exp-box" id="mt-exp-${i}">
+        <b>评分标准参考（${item.max}分）：</b><div style="white-space:pre-wrap;margin:6px 0;">${escapeHtml(item.ref)}</div>
         <div class="filter-row" style="margin-top:8px;"><b>本题自评得分（0–${item.max}分）：</b><input type="number" class="subj-score" min="0" max="${item.max}" step="0.5" value="0" oninput="recalcMockTotal()" style="width:82px;" /></div>
       </div>
     </div>`;
   });
   html += `</div>`;
 
-  // V. Big Calc (3 * 10 = 30)
-  html += `<div class="card"><div class="card-title">五、综合计算与算法填表大题（共 3 题，每题 10 分，共 30 分 · 对照标准自评）</div>`;
-  MOCK_EXAM.big.forEach((item, i) => {
+  // III. Essay (2 * 5 = 10)
+  html += `<div class="card"><div class="card-title">三、简答题（共 ${MOCK_EXAM.essay.length} 题，每题 5 分，共 10 分 · 对照标准自评）</div>`;
+  MOCK_EXAM.essay.forEach((item, i) => {
     html += `<div style="padding:12px 0;border-bottom:1px solid var(--border);">
-      <div style="font-weight:700;white-space:pre-wrap;margin-bottom:6px;">${escapeHtml(item.q)}</div>
-      <textarea id="mb-in-${i}" rows="6" style="width:100%;font-family:Consolas,monospace;" placeholder="可在草稿纸演算后把关键矩阵、交点或像素表录入这里..."></textarea>
+      <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(item.q)}</div>
+      <textarea id="me-in-${i}" rows="4" style="width:100%;" placeholder="用关键词骨架 + 自己语言分点作答..."></textarea>
+      <div class="exp-box" id="me-exp-${i}">
+        <b>评分标准参考（${item.max}分）：</b><div style="white-space:pre-wrap;margin:6px 0;">${escapeHtml(item.ref)}</div>
+        <div class="filter-row" style="margin-top:8px;"><b>本题自评得分（0–${item.max}分）：</b><input type="number" class="subj-score" min="0" max="${item.max}" step="0.5" value="0" oninput="recalcMockTotal()" style="width:82px;" /></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // IV. Big Calc (7 * 10 = 70)
+  html += `<div class="card"><div class="card-title">四、计算大题（共 ${MOCK_EXAM.big.length} 题，每题 10 分，共 70 分 · 决胜核心 · 对照标准自评）</div>`;
+  MOCK_EXAM.big.forEach((item, i) => {
+    html += `<div style="padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="font-weight:700;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(item.q)}</div>
+      ${item.svg ? `<div class="svg-box q-svg-wrap">${item.svg}</div>` : ""}
+      <textarea id="mb-in-${i}" rows="5" style="width:100%;font-family:Consolas,monospace;" placeholder="可在草稿纸演算后把关键矩阵、交点、堆栈或 ET/AET 表录入这里..."></textarea>
       <div class="exp-box" id="mb-exp-${i}">
+        ${item.ansSvg ? `<div class="svg-box q-svg-wrap">${item.ansSvg}</div>` : ""}
         <b>满分步骤与分步给分点（${item.max}分）：</b><div style="white-space:pre-wrap;margin:6px 0;">${escapeHtml(item.ref)}</div>
         <div class="filter-row" style="margin-top:8px;"><b>本题自评得分（0–${item.max}分）：</b><input type="number" class="subj-score" min="0" max="${item.max}" step="0.5" value="0" oninput="recalcMockTotal()" style="width:82px;" /></div>
       </div>
@@ -518,54 +602,39 @@ let lastObjScore = 0;
 function gradeMock() {
   if (mockTimerHandle) toggleTimer();
   mockGraded = true;
-  let scoreJ = 0, scoreS = 0, scoreF = 0;
-
-  MOCK_EXAM.judge.forEach((item, i) => {
-    const sel = document.querySelector(`input[name="mj-${i}"]:checked`)?.value || "";
-    const ok = sel === item.ans;
-    if (ok) scoreJ += 1;
-    const box = document.getElementById(`mj-exp-${i}`);
-    box.style.borderLeftColor = ok ? "var(--good)" : "var(--bad)";
-    box.style.background = ok ? "var(--good-soft)" : "var(--bad-soft)";
-    box.innerHTML = `${ok ? "✅ 正确 (+1分)" : `❌ 答错（你选：${sel || "未答"}，正解：${item.ans}）`} ｜ ${escapeHtml(item.exp)}`;
-    box.classList.add("show");
-  });
+  let scoreS = 0;
+  const maxObj = MOCK_EXAM.single.reduce((acc, x) => acc + (x.pts || 1), 0);
+  const maxSubj =
+    MOCK_EXAM.terms.reduce((acc, x) => acc + x.max, 0) +
+    MOCK_EXAM.essay.reduce((acc, x) => acc + x.max, 0) +
+    MOCK_EXAM.big.reduce((acc, x) => acc + x.max, 0);
 
   MOCK_EXAM.single.forEach((item, i) => {
     const sel = document.querySelector(`input[name="ms-${i}"]:checked`)?.value || "";
     const ok = sel === item.ans;
-    if (ok) scoreS += 1.5;
+    const pts = item.pts || 1;
+    if (ok) scoreS += pts;
     const box = document.getElementById(`ms-exp-${i}`);
     box.style.borderLeftColor = ok ? "var(--good)" : "var(--bad)";
     box.style.background = ok ? "var(--good-soft)" : "var(--bad-soft)";
-    box.innerHTML = `${ok ? "✅ 正确 (+1.5分)" : `❌ 答错（你选：${sel || "未答"}，正解：${item.ans}）`} ｜ ${escapeHtml(item.exp)}`;
+    box.innerHTML = `${ok ? `✅ 正确 (+${pts}分)` : `❌ 答错（你选：${sel || "未答"}，正解：${item.ans}）`} ｜ ${escapeHtml(item.exp)}`;
     box.classList.add("show");
   });
 
-  MOCK_EXAM.fill.forEach((item, i) => {
-    const val = (document.getElementById(`mf-in-${i}`).value || "").trim().replace(/\s+/g, "").replace(/−/g, "-").toUpperCase();
-    const ok = val.length > 0 && item.accept.every(tok => val.includes(tok.toUpperCase()));
-    if (ok) scoreF += item.pts;
-    const box = document.getElementById(`mf-exp-${i}`);
-    box.style.borderLeftColor = ok ? "var(--good)" : "var(--bad)";
-    box.style.background = ok ? "var(--good-soft)" : "var(--bad-soft)";
-    box.innerHTML = `${ok ? `✅ 正确 (+${item.pts}分)` : "❌ 需核对"} ｜ 参考答案：<b>${escapeHtml(item.ans)}</b>`;
-    box.classList.add("show");
-  });
-
+  MOCK_EXAM.terms.forEach((_, i) => document.getElementById(`mt-exp-${i}`).classList.add("show"));
   MOCK_EXAM.essay.forEach((_, i) => document.getElementById(`me-exp-${i}`).classList.add("show"));
   MOCK_EXAM.big.forEach((_, i) => document.getElementById(`mb-exp-${i}`).classList.add("show"));
 
-  lastObjScore = scoreJ + scoreS + scoreF;
+  lastObjScore = scoreS;
   const sum = document.getElementById("mock-summary");
   sum.style.display = "block";
   sum.innerHTML = `<div class="card" style="border-left:5px solid var(--good);">
-    <div class="card-title">🎯 客观题与填空题已自动批改！（简答与大题评分标准已全部展开，请在下方输入自评分实时汇总总分）</div>
+    <div class="card-title">🎯 选择题已自动批改！（名词解释、简答与 7 道计算大题评分标准已全部展开，请在下方输入自评分实时汇总 100 分总分）</div>
     <div class="grid-4" style="margin-top:10px;">
-      <div class="mini-box"><div class="mini-head">客观+填空 (自动)</div><strong style="font-size:20px;">${lastObjScore} / 55</strong><br/><span class="muted">判断${scoreJ}/15 · 单选${scoreS}/30 · 填空${scoreF}/10</span></div>
-      <div class="mini-box"><div class="mini-head">简答+大题 (自评)</div><strong style="font-size:20px;" id="mock-subj-score">0 / 45</strong><br/><span class="muted">在各主观题下方填写自评分</span></div>
-      <div class="mini-box"><div class="mini-head">全卷总分</div><strong style="font-size:22px;color:var(--primary);" id="mock-total-score">${lastObjScore} / 100</strong></div>
-      <div class="mini-box"><div class="mini-head">用时情况</div><strong>已用 ${formatTime(120 * 60 - mockSeconds)}</strong><br/><span class="muted">2027-01-08 实战目标 ≥ 85</span></div>
+      <div class="mini-box"><div class="mini-head">一、单选 (自动)</div><strong style="font-size:20px;">${lastObjScore} / ${maxObj}</strong><br/><span class="muted">10 题 × 1 分</span></div>
+      <div class="mini-box"><div class="mini-head">名词+简答+7大题 (自评)</div><strong style="font-size:20px;" id="mock-subj-score">0 / ${maxSubj}</strong><br/><span class="muted">名词10 + 简答10 + 计算70</span></div>
+      <div class="mini-box"><div class="mini-head">全卷总分</div><strong style="font-size:22px;color:var(--primary);" id="mock-total-score">${lastObjScore} / ${maxObj + maxSubj}</strong></div>
+      <div class="mini-box"><div class="mini-head">用时情况</div><strong>已用 ${formatTime(120 * 60 - mockSeconds)}</strong><br/><span class="muted">真实分值实战目标 ≥ 85</span></div>
     </div>
   </div>`;
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -579,8 +648,13 @@ function recalcMockTotal() {
     const v = Math.min(max, Math.max(0, parseFloat(inp.value) || 0));
     subj += v;
   });
-  document.getElementById("mock-subj-score").textContent = `${subj} / 45`;
-  document.getElementById("mock-total-score").textContent = `${lastObjScore + subj} / 100`;
+  const maxObj = MOCK_EXAM.single.reduce((acc, x) => acc + (x.pts || 1), 0);
+  const maxSubj =
+    MOCK_EXAM.terms.reduce((acc, x) => acc + x.max, 0) +
+    MOCK_EXAM.essay.reduce((acc, x) => acc + x.max, 0) +
+    MOCK_EXAM.big.reduce((acc, x) => acc + x.max, 0);
+  document.getElementById("mock-subj-score").textContent = `${subj} / ${maxSubj}`;
+  document.getElementById("mock-total-score").textContent = `${lastObjScore + subj} / ${maxObj + maxSubj}`;
 }
 
 function resetMock() {
@@ -698,6 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (e.code === "ArrowLeft") moveFlash(-1);
   });
 
+  syncDynamicCounts();
   renderHome();
   selectChapter(0);
   initLabPresets();

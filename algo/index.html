@@ -40,7 +40,7 @@
 
         <div class="nav-group">记忆与实战刷题</div>
         <button class="nav-item" data-view="flash">🃏 核心概念与复杂度翻牌卡 (24张)</button>
-        <button class="nav-item" data-view="practice">🔥 原题刷题中心 (220选+148判)</button>
+        <button class="nav-item" data-view="practice">🔥 原题刷题中心 (497选+594判)</button>
         <button class="nav-item" data-view="mock">⏱️ 120分钟全真上机模拟考场</button>
       </nav>
 
@@ -73,16 +73,16 @@
             <div class="hero-left">
               <div class="hero-badge">🎓 2027-01-06 15:00–17:00（雅安校区 10-B307 · 座位 26 · 上机考核）· 距考试 9 天 · 100% 离线可用</div>
               <h1>《算法分析与设计》期末零基础一站式冲刺总站</h1>
-              <p>已把本地《2024-2025-1 算法复习题任务指导书》、全套《算法选择判断》、8 页《算法大题》及《互动复习册》全部拆成零基础看得懂的大白话、手绘 SVG 图解、4 大实时交互演算器、27 道大题精讲与 368 道原题刷题系统。</p>
+              <p>已把本地《2024-2025-1 算法复习题任务指导书》、《2022算法复习题》、500题单选总库（红字标答 100% 交叉精校）、612题判断总库、全套《算法选择判断》与算法样题、8 页《算法大题》及《互动复习册》全部拆成零基础看得懂的大白话、手绘 SVG 图解、4 大实时交互演算器、27 道大题精讲（8 大编程题升级 C++/Python 双语代码）与 1091 道全核验原题刷题系统。</p>
               <div class="hero-actions">
                 <button class="btn primary" onclick="goView('chapters')">🚀 从零开始学第 1 专题</button>
                 <button class="btn soft" onclick="goView('lab')">🧮 打开四大算法实验室</button>
-                <button class="btn soft" onclick="goView('practice')">🔥 开刷 368 道原题库</button>
+                <button class="btn soft" onclick="goView('practice')">🔥 开刷 1091 道原题库</button>
               </div>
             </div>
             <div class="hero-stats">
               <div class="stat-tile"><div class="stat-num">8</div><div class="stat-lbl">大白话专题+4张SVG图</div></div>
-              <div class="stat-tile"><div class="stat-num" id="stat-obj-cnt">368</div><div class="stat-lbl">道原题单选与判断</div></div>
+              <div class="stat-tile"><div class="stat-num" id="stat-obj-cnt">1091</div><div class="stat-lbl">道原题单选与判断</div></div>
               <div class="stat-tile"><div class="stat-num" id="stat-big-cnt">27</div><div class="stat-lbl">道大题与编程模板</div></div>
               <div class="stat-tile"><div class="stat-num">4</div><div class="stat-lbl">大步步交互演算器</div></div>
             </div>
@@ -101,7 +101,7 @@
             <div class="grid-4" style="margin-top:14px;">
               <div class="mini-box">
                 <div class="mini-head">① 客观原题（约 40 分）</div>
-                <p>《任务指导书》153 题 + 《选择判断》67 题新增单选 + 148 题判断，<b>高度复现</b>！上机考试秒杀客观题能为大题省下 90 分钟。</p>
+                <p>497 道单选（原 220 + 补充 500 题库/2022/样题 277 道，已与 500 题红字总库 100% 精校）+ 594 道判断（原 148 + 样题 18 + 612 判断总库去重精校 428 道），共 <b>1091 道全核验客观题</b>，支持一键专刷最新补充题库！</p>
               </div>
               <div class="mini-box">
                 <div class="mini-head">② 手算追踪（约 25 分）</div>
@@ -240,14 +240,14 @@
             <div class="card-header-row">
               <div>
                 <div class="card-title">💻 算法大题与任务指导书编程工坊（27 道全覆盖精讲）</div>
-                <p class="muted" style="margin:2px 0 0;">完整收录《任务指导书》<strong>8 大必考编程题</strong> ＋ 《算法大题》<strong>全 8 页原题</strong> ＋ 高频 DP/贪心/回溯模板，均附手算追踪、伪代码/C++ 与复杂度分析。</p>
+                <p class="muted" style="margin:2px 0 0;">完整收录《任务指导书》&amp;《2022算法复习题》<strong>8 大必考编程题（含 C++/Python 双语代码）</strong> ＋ 《算法大题》<strong>全 8 页原题</strong> ＋ 高频 DP/贪心/回溯模板，均附手算追踪与复杂度分析。</p>
               </div>
               <span class="pill good">已掌握 <span id="big-ok-cnt">0</span> / <span id="big-total-cnt">27</span></span>
             </div>
             <div class="filter-row" style="margin-top:12px;">
               <select id="big-cat" onchange="renderBigList()">
                 <option value="all">全部 27 道大题</option>
-                <option value="指导书编程">⭐ 任务指导书 8 大编程题</option>
+                <option value="指导书编程">⭐ 任务指导书 &amp; 2022复习题 8 大编程题</option>
                 <option value="基础与排序查找">基础、排序、查找与递归</option>
                 <option value="动态规划与图论">动态规划、Warshall 与 Floyd</option>
                 <option value="贪心与图算法">贪心、背包、MST 与 Dijkstra</option>
@@ -297,12 +297,12 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <div class="card-title">🔥 综合原题刷题中心（完整收录 220 道单选 + 148 道判断 + 自动错题本）</div>
-                <p class="muted" style="margin:2px 0 0;">100% 源自《任务指导书》与《算法选择判断》，答错自动收入持久化错题本，考前清零错题稳拿客观满分！</p>
+                <div class="card-title">🔥 综合原题刷题中心（完整收录 497 道单选 + 594 道判断 + 自动错题本）</div>
+                <p class="muted" style="margin:2px 0 0;">整合《任务指导书》、《2022算法复习题》、500题单选总库（红字标答精校）、612题判断总库、《算法选择判断》与算法样题并逐题核验，支持「✨ 仅刷最新补充题库」筛选与持久化错题本！</p>
               </div>
               <div class="seg-ctrl">
-                <button class="seg-btn active" data-pmode="mcq" onclick="switchPractice('mcq')">📝 单选题库 (220)</button>
-                <button class="seg-btn" data-pmode="tf" onclick="switchPractice('tf')">✔️ 判断题库 (148)</button>
+                <button class="seg-btn active" data-pmode="mcq" onclick="switchPractice('mcq')">📝 单选题库 (<span id="tab-mcq-cnt">497</span>)</button>
+                <button class="seg-btn" data-pmode="tf" onclick="switchPractice('tf')">✔️ 判断题库 (<span id="tab-tf-cnt">594</span>)</button>
                 <button class="seg-btn" data-pmode="wrong" onclick="switchPractice('wrong')">🎯 我的错题本 (<span id="wrong-badge">0</span>)</button>
               </div>
             </div>

@@ -117,15 +117,15 @@
       <div class="plan-grid">
         <div class="plan-box">
           <b>12/28 – 12/30（打牢上机地基）</b>
-          主攻 <strong>数据库</strong>（SQL 55题 + E-R 4套 + 规范化演算器 + 35错题）与 <strong>算法分析</strong>（主定理 + 0-1背包/LCS/哈夫曼 + 27大题框架）。
+          主攻 <strong>数据库</strong>（SQL 55题 + E-R 4套 + 规范化演算器 + 35错题 + 287客观题）与 <strong>算法分析</strong>（主定理 + 0-1背包/LCS/哈夫曼 + 27大题 + 497单选/594判断）。
         </div>
         <div class="plan-box">
           <b>12/31 – 01/02（攻克计组计算关）</b>
-          主攻 <strong>计算机组成原理</strong>（IEEE 754、原反补移溢出、Cache映射、参考10大题 + 262单选 + 26精简简答），每天穿插刷 30 分钟算法选择判断。
+          主攻 <strong>计算机组成原理</strong>（IEEE 754、原反补移溢出、Cache映射、参考10大题 + 267单选 + 26精简简答），每天穿插刷 30 分钟算法选择判断。
         </div>
         <div class="plan-box">
           <b>01/03 – 01/04（卷面双科预热）</b>
-          每天半天打底 <strong>并行分布式</strong>（11章讲义 + Quorum/MapReduce/104题）与 <strong>计算机图形学</strong>（画线画圆 + 裁剪 + 齐次矩阵），另一半天保稳 1月6日三科。
+          每天半天打底 <strong>并行分布式</strong>（11章讲义 + Quorum/MapReduce/104题）与 <strong>计算机图形学</strong>（上届复盘 7×10 计算大题 + 150客观 + 40记忆卡），另一半天保稳 1月6日三科。
         </div>
         <div class="plan-box">
           <b>01/05（1月6日三科终极模考日）</b>
@@ -137,7 +137,7 @@
         </div>
         <div class="plan-box">
           <b>01/07 晚 – 01/08 晨（图形学收官）</b>
-          1月7日考完直接切 <strong>计算机图形学</strong>：用实验室复盘画线/画圆/裁剪/绕定点旋转/ET-AEL 填表 + 24张记忆卡 + 闭卷模拟卷，圆满收官！
+          1月7日考完直接切 <strong>计算机图形学</strong>：专攻上届考后复盘 7 大计算题型（逐边裁剪/帧缓存/定点变换/种子栈/ET-AET/Bresenham）+ 40记忆卡 + 10+10+10+70 真实模拟卷！
         </div>
       </div>
     </div>
@@ -153,13 +153,13 @@
         room: "雅安校区 10-B309 · 座位 15 · 上机考核",
         href: "./db/index.html",
         storeKey: "db_exam_2026_zero_basis_v1",
-        features: ["14节PPT(451页)", "规范化5算法演算器", "55道SQL训练营", "4套SVG E-R图", "35错题+102客观题", "90分钟模考"],
+        features: ["14节PPT(451页)", "规范化5算法演算器", "55道SQL训练营", "4套SVG E-R图", "35错题+287核验客观题", "24记忆卡+90分模考"],
         progressFn: (st) => {
           if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
           const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
           const m = Object.values(st.mistakesOk || {}).filter(Boolean).length;
           const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
-          return { pct: Math.round(((c + m + f) / 59) * 100), text: `章节 ${c}/8 · 错题 ${m}/35 · 记忆卡 ${f}/16` };
+          return { pct: Math.min(100, Math.round(((c + m + f) / 67) * 100)), text: `章节 ${c}/8 · 错题 ${m}/35 · 记忆卡 ${f}/24` };
         }
       },
       {
@@ -170,13 +170,13 @@
         room: "雅安校区 10-B307 · 座位 26 · 上机考核",
         href: "./algo/index.html",
         storeKey: "algo_exam_2027_v1",
-        features: ["8大白话专题+4 SVG", "主定理/背包/LCS/哈夫曼实验室", "220单选+148判断", "27道大题编程精讲", "24记忆卡+120分模考"],
+        features: ["8大白话专题+4 SVG", "主定理/背包/LCS/哈夫曼实验室", "497单选+594判断(共1091题)", "27道大题(含8题三语代码)", "24记忆卡+120分模考"],
         progressFn: (st) => {
           if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
           const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
           const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
           const b = Object.values(st.bigDone || {}).filter(Boolean).length;
-          return { pct: Math.round(((c + f + b) / 59) * 100), text: `专题 ${c}/8 · 大题 ${b}/27 · 记忆卡 ${f}/24` };
+          return { pct: Math.min(100, Math.round(((c + f + b) / 59) * 100)), text: `专题 ${c}/8 · 大题 ${b}/27 · 记忆卡 ${f}/24` };
         }
       },
       {
@@ -187,7 +187,7 @@
         room: "雅安校区 10-B303 · 座位 37 · 上机考核",
         href: "./coa/index.html",
         storeKey: "coa_exam_2027_v1",
-        features: ["7章+末课录音重点", "原反补移/IEEE754/Cache/扩展计算器", "6幅手绘SVG(含单总线)", "262核验单选+16计算大题", "54记忆卡(含26精简)+120分模考"],
+        features: ["7章+末课录音重点", "原反补移/IEEE754/Cache/扩展计算器", "6幅手绘SVG(含单总线)", "267核验单选+16计算大题", "54记忆卡(含26精简)+120分模考"],
         progressFn: (st) => {
           if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
           const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
@@ -221,13 +221,13 @@
         room: "雅安校区 10-A409 · 座位 121 · 卷面考核",
         href: "./cg/index.html",
         storeKey: "cg_exam_2027_v1",
-        features: ["11份PPT(473页)公式约定核清", "DDA/Bresenham/中点画圆网格演示", "Cohen-Sutherland/齐次矩阵/Bezier实验室", "75客观+16计算填表大题", "24记忆卡+闭卷模考"],
+        features: ["🔥25-26上届考后复盘原题", "DDA/Bresenham/裁剪/矩阵/Bezier实验室", "150核验客观(含8黄标真题)", "36计算大题+14幅手绘SVG", "40记忆卡+10+10+10+70真实模考"],
         progressFn: (st) => {
           if (!st) return { pct: 0, text: "尚未开始 · 点下方按钮进入" };
           const c = Object.values(st.chaptersDone || {}).filter(Boolean).length;
           const f = Object.values(st.flashMaster || {}).filter(Boolean).length;
-          const b = Object.values(st.bigDone || {}).filter(Boolean).length;
-          return { pct: Math.min(100, Math.round(((c + f + b) / 47) * 100)), text: `章节 ${c}/7 · 大题 ${b}/16 · 记忆卡 ${f}/24` };
+          const b = Object.values(st.calcDone || st.bigDone || {}).filter(Boolean).length;
+          return { pct: Math.min(100, Math.round(((c + f + b) / 83) * 100)), text: `章节 ${c}/7 · 大题 ${b}/36 · 记忆卡 ${f}/40` };
         }
       }
     ];
