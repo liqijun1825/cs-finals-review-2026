@@ -17,6 +17,8 @@ function loadStore() {
         flashMaster: parsed.flashMaster || {},
         calcDone: parsed.calcDone || {},
         objOk: parsed.objOk || {},
+        objWrong: parsed.objWrong || {},
+        objDeckSnap: parsed.objDeckSnap || null,
         zhanMode: parsed.zhanMode !== false
       };
     }
@@ -29,6 +31,8 @@ function loadStore() {
     flashMaster: {},
     calcDone: {},
     objOk: {},
+    objWrong: {},
+    objDeckSnap: null,
     zhanMode: true
   };
 }
@@ -423,6 +427,118 @@ let calcFilter = "all";
 let objDeck = createZhanDeck(OBJECTIVE_75);
 let objWrongSet = new Set();
 
+// ========== ZHAN DECK SNAPSHOT PERSISTENCE ==========
+function packZhanDeck(deck, filter) {
+  return {
+    filter: filter || "all",
+    baseIds: deck.base.map(q => String(q.id)),
+    queueIds: deck.queue.map(q => String(q.id)),
+    idx: deck.idx,
+    slain: [...deck.slain],
+    wrongCnt: { ...deck.wrongCnt },
+    requeueTotal: deck.requeueTotal || 0,
+    finished: !!deck.finished,
+    session: { ...deck.session }
+  };
+}
+
+function unpackZhanDeck(snap, allItems, expectedList) {
+  if (!snap || !Array.isArray(snap.baseIds) || !Array.isArray(snap.queueIds)) return null;
+  const map = new Map(allItems.map(q => [String(q.id), q]));
+  const base = snap.baseIds.map(id => map.get(String(id))).filter(Boolean);
+  const queue = snap.queueIds.map(id => map.get(String(id))).filter(Boolean);
+  if (!base.length || !queue.length) return null;
+
+  const slain = new Set((snap.slain || []).map(String).filter(id => map.has(id)));
+  const session = {};
+  if (snap.session && typeof snap.session === "object") {
+    for (const [k, v] of Object.entries(snap.session)) {
+      const i = Number(k);
+      if (i >= 0 && i < queue.length && v && typeof v === "object") session[i] = v;
+    }
+  }
+  const deck = {
+    base, queue,
+    idx: Math.max(0, Math.min(queue.length - 1, Number(snap.idx) || 0)),
+    session, slain,
+    wrongCnt: snap.wrongCnt && typeof snap.wrongCnt === "object" ? { ...snap.wrongCnt } : {},
+    requeueTotal: Number(snap.requeueTotal) || 0,
+    finished: !!snap.finished
+  };
+  if (expectedList && snap.filter === "all") {
+    const have = new Set(deck.base.map(q => String(q.id)));
+    let firstAddedIdx = -1;
+    for (const q of expectedList) {
+      const k = String(q.id);
+      if (!have.has(k)) {
+        if (firstAddedIdx < 0) firstAddedIdx = deck.queue.length;
+        deck.base.push(q);
+        deck.queue.push(q);
+        have.add(k);
+      }
+    }
+    if (firstAddedIdx >= 0 && deck.finished) {
+      deck.finished = false;
+      deck.idx = firstAddedIdx;
+    }
+  }
+  return deck;
+}
+
+function getCgObjList(f) {
+  if (f === "all") return [...OBJECTIVE_75];
+  if (f === "review") return OBJECTIVE_75.filter(x => x.review);
+  if (f === "pastexam") return OBJECTIVE_75.filter(x => x.pastExam);
+  if (f === "new38") return OBJECTIVE_75.slice(150);
+  if (f === "unslain") return OBJECTIVE_75.filter(x => !(STATE.objOk && STATE.objOk[x.id]));
+  if (f === "wrong") return OBJECTIVE_75.filter(x => STATE.objWrong && STATE.objWrong[x.id]);
+  if (f === "judge") return OBJECTIVE_75.filter(x => x.type === "judge");
+  if (f === "single") return OBJECTIVE_75.filter(x => x.type === "single");
+  if (f === "multi") return OBJECTIVE_75.filter(x => x.type === "multi");
+  if (f === "fill") return OBJECTIVE_75.filter(x => x.type === "fill");
+  return OBJECTIVE_75.filter(x => x.ch === f);
+}
+
+function saveObjDeckSnap() {
+  STATE.objDeckSnap = packZhanDeck(objDeck, objFilter);
+  saveStore();
+}
+
+function initCgDeck() {
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
+  const snap = STATE.objDeckSnap;
+  if (snap && snap.filter) {
+    const expected = snap.filter === "all" ? OBJECTIVE_75 : null;
+    const restored = unpackZhanDeck(snap, OBJECTIVE_75, expected);
+    if (restored) {
+      objFilter = snap.filter;
+      objDeck = restored;
+      return;
+    }
+  }
+  objFilter = "all";
+  objDeck = createZhanDeck(OBJECTIVE_75);
+  if (Object.values(STATE.objOk).some(Boolean)) {
+    let firstUnslain = -1;
+    objDeck.queue.forEach((q, i) => {
+      if (STATE.objOk[q.id]) {
+        objDeck.slain.add(String(q.id));
+        objDeck.session[i] = { done: true, ok: true, sel: q.type === "multi" ? [...String(q.ans)] : q.ans, prevMiss: 0, missNum: 0, requeueSteps: 0 };
+      } else if (firstUnslain < 0) {
+        firstUnslain = i;
+      }
+    });
+    if (objDeck.slain.size >= objDeck.base.length) {
+      objDeck.finished = true;
+      objDeck.idx = objDeck.queue.length - 1;
+    } else if (firstUnslain >= 0) {
+      objDeck.idx = firstUnslain;
+    }
+    saveObjDeckSnap();
+  }
+}
+
 function isZhanOn() {
   return STATE.zhanMode !== false;
 }
@@ -430,7 +546,7 @@ function isZhanOn() {
 function toggleZhanMode() {
   STATE.zhanMode = !isZhanOn();
   if (STATE.zhanMode) zhanSyncUnslain(objDeck);
-  saveStore();
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -440,31 +556,22 @@ function switchPractice(mode) {
   renderPractice();
 }
 
-function renderPractice() {
-  const body = document.getElementById("practice-body");
-  if (pMode === "objective") renderObjectivePanel(body);
-  else renderCalcPanel(body);
-}
-
 function checkFillGroups(userInput, acceptGroups) {
   const norm = String(userInput || "").trim().toUpperCase().replace(/\s+/g, "");
   if (!norm) return false;
   return (acceptGroups || []).every(group => group.some(tok => norm.includes(String(tok).toUpperCase().replace(/\s+/g, ""))));
 }
 
+function renderPractice() {
+  const body = document.getElementById("practice-body");
+  if (pMode === "objective") renderObjectivePanel(body);
+  else renderCalcPanel(body);
+}
+
 function setObjFilter(f) {
   objFilter = f;
-  let list;
-  if (f === "all") list = [...OBJECTIVE_75];
-  else if (f === "review") list = OBJECTIVE_75.filter(x => x.review);
-  else if (f === "pastexam") list = OBJECTIVE_75.filter(x => x.pastExam);
-  else if (f === "wrong") list = [...objWrongSet];
-  else if (f === "judge") list = OBJECTIVE_75.filter(x => x.type === "judge");
-  else if (f === "single") list = OBJECTIVE_75.filter(x => x.type === "single");
-  else if (f === "multi") list = OBJECTIVE_75.filter(x => x.type === "multi");
-  else if (f === "fill") list = OBJECTIVE_75.filter(x => x.type === "fill");
-  else list = OBJECTIVE_75.filter(x => x.ch === f);
-  objDeck = createZhanDeck(list);
+  objDeck = createZhanDeck(getCgObjList(f));
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -480,11 +587,13 @@ function shuffleObj() {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   objDeck = createZhanDeck(arr);
+  saveObjDeckSnap();
   renderPractice();
 }
 
 function restartObj() {
   objDeck = createZhanDeck(objDeck.base);
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -568,17 +677,24 @@ function renderObjectivePanel(container) {
     </div>`;
   }
 
+  const cumOk = OBJECTIVE_75.filter(x => STATE.objOk && STATE.objOk[x.id]).length;
+  const cumWrong = OBJECTIVE_75.filter(x => STATE.objWrong && STATE.objWrong[x.id]).length;
+  const new38Cnt = Math.max(0, OBJECTIVE_75.length - 150);
+
   container.innerHTML = `
     <div class="card">
       <div class="card-header-row">
         <div>
           <span class="tag good">⚔️ 本轮已斩 ${objDeck.slain.size} / ${objDeck.base.length}</span>
+          <span class="tag blue">✅ 累计已斩 ${cumOk} / ${OBJECTIVE_75.length}</span>
           <span class="tag ${pend > 0 ? "bad" : "rose"}">🔁 待复仇 ${pend} 题</span>
-          <span class="tag purple">本轮曾错 ${objWrongSet.size} 题</span>
+          <span class="tag bad">持久错题本 ${cumWrong} 题</span>
         </div>
         <div class="filter-row">
           <select onchange="setObjFilter(this.value)">
             <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 ${OBJECTIVE_75.length} 道客观题</option>
+            <option value="unslain" ${objFilter === "unslain" ? "selected" : ""}>📌 仅刷未斩题目 (${OBJECTIVE_75.length - cumOk})</option>
+            <option value="new38" ${objFilter === "new38" ? "selected" : ""}>🆕 仅刷今日新增 ${new38Cnt} 题 (多选+填空+判断)</option>
             <option value="review" ${objFilter === "review" ? "selected" : ""}>⭐ 仅刷上届复盘与模拟卷新增 (${revCnt}题)</option>
             <option value="pastexam" ${objFilter === "pastexam" ? "selected" : ""}>🔥 仅刷上届黄标真题 (${pastCnt}题)</option>
             <option value="judge" ${objFilter === "judge" ? "selected" : ""}>仅判断题 (${judgeCnt}题)</option>
@@ -592,7 +708,7 @@ function renderObjectivePanel(container) {
             <option value="第5章 图形裁剪" ${objFilter === "第5章 图形裁剪" ? "selected" : ""}>第5章 图形裁剪 (${chCnt("第5章 图形裁剪")})</option>
             <option value="第6章 图元光栅化" ${objFilter === "第6章 图元光栅化" ? "selected" : ""}>第6章 图元光栅化 (${chCnt("第6章 图元光栅化")})</option>
             <option value="第7章 填充与反走样" ${objFilter === "第7章 填充与反走样" ? "selected" : ""}>第7章 填充与反走样 (${chCnt("第7章 填充与反走样")})</option>
-            <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷本轮错题 (${objWrongSet.size})</option>
+            <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷持久错题本 (${cumWrong})</option>
           </select>
           <button class="btn small ${zhanOn ? "good" : ""}" onclick="toggleZhanMode()">${zhanOn ? "⚔️ 斩题模式：开" : "📖 普通模式"}</button>
           <button class="btn small soft" onclick="shuffleObj()">🔀 随机打乱</button>
@@ -610,13 +726,16 @@ function pickObjSingle(k) {
   if (!q) return;
   const ok = k === q.ans;
   if (!zhanRecordAnswer(objDeck, isZhanOn(), q, ok, k)) return;
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
   if (ok) {
-    if (!STATE.objOk) STATE.objOk = {};
     STATE.objOk[q.id] = true;
-    saveStore();
+    delete STATE.objWrong[q.id];
   } else {
+    STATE.objWrong[q.id] = true;
     objWrongSet.add(q);
   }
+  saveObjDeckSnap();
   renderPractice();
 }
 function toggleObjMulti(k) {
@@ -635,13 +754,16 @@ function submitObjMulti() {
   const selArr = Array.isArray(st.sel) ? [...st.sel].sort() : [];
   const ok = selArr.join("") === q.ans;
   zhanRecordAnswer(objDeck, isZhanOn(), q, ok, selArr);
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
   if (ok) {
-    if (!STATE.objOk) STATE.objOk = {};
     STATE.objOk[q.id] = true;
-    saveStore();
+    delete STATE.objWrong[q.id];
   } else {
+    STATE.objWrong[q.id] = true;
     objWrongSet.add(q);
   }
+  saveObjDeckSnap();
   renderPractice();
 }
 function submitObjFill() {
@@ -650,24 +772,31 @@ function submitObjFill() {
   const val = document.getElementById("obj-fill-in")?.value || "";
   const ok = checkFillGroups(val, q.acceptGroups || []);
   if (!zhanRecordAnswer(objDeck, isZhanOn(), q, ok, val)) return;
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
   if (ok) {
-    if (!STATE.objOk) STATE.objOk = {};
     STATE.objOk[q.id] = true;
-    saveStore();
+    delete STATE.objWrong[q.id];
   } else {
+    STATE.objWrong[q.id] = true;
     objWrongSet.add(q);
   }
+  saveObjDeckSnap();
   renderPractice();
 }
 function revealObjFill() {
   const q = objDeck.queue[objDeck.idx];
   if (!q) return;
   if (!zhanRecordAnswer(objDeck, isZhanOn(), q, false, "")) return;
+  if (!STATE.objWrong) STATE.objWrong = {};
+  STATE.objWrong[q.id] = true;
   objWrongSet.add(q);
+  saveObjDeckSnap();
   renderPractice();
 }
 function moveObj(d) {
   zhanMove(objDeck, d, isZhanOn());
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -1041,6 +1170,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (confirm("确定要清空所有本地打卡、章节完成、记忆卡与大题进度吗？")) {
       localStorage.removeItem(STORE_KEY);
       STATE = loadStore();
+      initCgDeck();
       renderHome(); selectChapter(activeChapterIdx); renderFlash(); renderPractice(); updateOverallProgress();
     }
   });
@@ -1064,6 +1194,7 @@ document.addEventListener("DOMContentLoaded", () => {
   runBezierLab();
   runEulerLab();
   renderFlash();
+  initCgDeck();
   renderPractice();
   renderMockPaper();
   initSearch();

@@ -19,6 +19,7 @@ function loadStore() {
         flashMaster: parsed.flashMaster || {},
         mcqOk: parsed.mcqOk || {},
         mcqWrong: parsed.mcqWrong || {},
+        pracDeckSnap: parsed.pracDeckSnap || null,
         zhanMode: parsed.zhanMode !== false
       };
     }
@@ -32,6 +33,7 @@ function loadStore() {
     flashMaster: {},
     mcqOk: {},
     mcqWrong: {},
+    pracDeckSnap: null,
     zhanMode: true
   };
 }
@@ -417,6 +419,104 @@ function zhanVictoryCard(deck, restartFn, shuffleFn, backFn) {
   </div>`;
 }
 
+// ========== ZHAN DECK SNAPSHOT PERSISTENCE ==========
+function packZhanDeck(deck, filter) {
+  return {
+    filter: filter || "all",
+    baseIds: deck.base.map(q => String(q.id)),
+    queueIds: deck.queue.map(q => String(q.id)),
+    idx: deck.idx,
+    slain: [...deck.slain],
+    wrongCnt: { ...deck.wrongCnt },
+    requeueTotal: deck.requeueTotal || 0,
+    finished: !!deck.finished,
+    session: { ...deck.session }
+  };
+}
+
+function unpackZhanDeck(snap, allItems, expectedList) {
+  if (!snap || !Array.isArray(snap.baseIds) || !Array.isArray(snap.queueIds)) return null;
+  const map = new Map(allItems.map(q => [String(q.id), q]));
+  const base = snap.baseIds.map(id => map.get(String(id))).filter(Boolean);
+  const queue = snap.queueIds.map(id => map.get(String(id))).filter(Boolean);
+  if (!base.length || !queue.length) return null;
+
+  const slain = new Set((snap.slain || []).map(String).filter(id => map.has(id)));
+  const session = {};
+  if (snap.session && typeof snap.session === "object") {
+    for (const [k, v] of Object.entries(snap.session)) {
+      const i = Number(k);
+      if (i >= 0 && i < queue.length && v && typeof v === "object") session[i] = v;
+    }
+  }
+  const deck = {
+    base, queue,
+    idx: Math.max(0, Math.min(queue.length - 1, Number(snap.idx) || 0)),
+    session, slain,
+    wrongCnt: snap.wrongCnt && typeof snap.wrongCnt === "object" ? { ...snap.wrongCnt } : {},
+    requeueTotal: Number(snap.requeueTotal) || 0,
+    finished: !!snap.finished
+  };
+  if (expectedList && snap.filter === "all") {
+    const have = new Set(deck.base.map(q => String(q.id)));
+    let firstAddedIdx = -1;
+    for (const q of expectedList) {
+      const k = String(q.id);
+      if (!have.has(k)) {
+        if (firstAddedIdx < 0) firstAddedIdx = deck.queue.length;
+        deck.base.push(q);
+        deck.queue.push(q);
+        have.add(k);
+      }
+    }
+    if (firstAddedIdx >= 0 && deck.finished) {
+      deck.finished = false;
+      deck.idx = firstAddedIdx;
+    }
+  }
+  return deck;
+}
+
+function savePracDeckSnap() {
+  STATE.pracDeckSnap = packZhanDeck(pracDeck, pracFilter);
+  saveStore();
+}
+
+function initCoaDeck() {
+  const snap = STATE.pracDeckSnap;
+  if (snap && snap.filter) {
+    const expected = snap.filter === "all" ? MCQ_120 : null;
+    const restored = unpackZhanDeck(snap, MCQ_120, expected);
+    if (restored) {
+      pracFilter = snap.filter;
+      pracDeck = restored;
+      const sel = document.getElementById("prac-ch");
+      if (sel) sel.value = pracFilter;
+      return;
+    }
+  }
+  pracFilter = "all";
+  pracDeck = createZhanDeck(MCQ_120);
+  if (Object.values(STATE.mcqOk || {}).some(Boolean)) {
+    let firstUnslain = -1;
+    pracDeck.queue.forEach((q, i) => {
+      if (STATE.mcqOk[q.id]) {
+        pracDeck.slain.add(String(q.id));
+        pracDeck.session[i] = { done: true, ok: true, sel: q.type === "multi" ? [...String(q.ans)] : q.ans, prevMiss: 0, missNum: 0, requeueSteps: 0 };
+      } else if (firstUnslain < 0) {
+        firstUnslain = i;
+      }
+    });
+    if (pracDeck.slain.size >= pracDeck.base.length) {
+      pracDeck.finished = true;
+      pracDeck.idx = pracDeck.queue.length - 1;
+    } else if (firstUnslain >= 0) {
+      pracDeck.idx = firstUnslain;
+    }
+    savePracDeckSnap();
+  }
+}
+
 // ========== VIEW 6: PRACTICE CENTER (VERIFIED MCQS · ZHAN MODE) ==========
 let pracFilter = "all";
 let pracDeck = createZhanDeck(MCQ_120);
@@ -428,7 +528,7 @@ function isZhanOn() {
 function toggleZhanMode() {
   STATE.zhanMode = !isZhanOn();
   if (STATE.zhanMode) zhanSyncUnslain(pracDeck);
-  saveStore();
+  savePracDeckSnap();
   renderPractice();
 }
 
@@ -447,6 +547,7 @@ function setPracticeFilter(f) {
   pracFilter = f;
   document.getElementById("prac-ch").value = f;
   rebuildPracticeList();
+  savePracDeckSnap();
   renderPractice();
 }
 
@@ -457,11 +558,13 @@ function shufflePractice() {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   pracDeck = createZhanDeck(arr);
+  savePracDeckSnap();
   renderPractice();
 }
 
 function resetPracticeSession() {
   pracDeck = createZhanDeck(pracDeck.base);
+  savePracDeckSnap();
   renderPractice();
 }
 
@@ -563,7 +666,7 @@ function pickPracticeOpt(k) {
   } else {
     STATE.mcqWrong[q.id] = true;
   }
-  saveStore();
+  savePracDeckSnap();
   renderPractice();
 }
 
@@ -590,19 +693,20 @@ function submitPracticeMulti() {
   } else {
     STATE.mcqWrong[q.id] = true;
   }
-  saveStore();
+  savePracDeckSnap();
   renderPractice();
 }
 
 function removeWrong(id) {
   delete STATE.mcqWrong[id];
   saveStore();
-  if (pracFilter === "wrong") rebuildPracticeList();
+  if (pracFilter === "wrong") { rebuildPracticeList(); savePracDeckSnap(); }
   renderPractice();
 }
 
 function movePractice(delta) {
   zhanMove(pracDeck, delta, isZhanOn());
+  savePracDeckSnap();
   renderPractice();
 }
 
@@ -884,7 +988,7 @@ document.addEventListener("DOMContentLoaded", () => {
   runMemLab();
   renderProblems();
   renderFlash();
-  rebuildPracticeList();
+  initCoaDeck();
   renderPractice();
   renderMockPaper();
   initSearch();

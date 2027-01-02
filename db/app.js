@@ -18,6 +18,9 @@ function loadStore() {
         flashMaster: parsed.flashMaster || {},
         sqlDone: parsed.sqlDone || {},
         objOk: parsed.objOk || {},
+        objWrong: parsed.objWrong || {},
+        objDeckSnap: parsed.objDeckSnap || null,
+        mDeckSnap: parsed.mDeckSnap || null,
         zhanMode: parsed.zhanMode !== false
       };
     }
@@ -31,6 +34,9 @@ function loadStore() {
     flashMaster: {},
     sqlDone: {},
     objOk: {},
+    objWrong: {},
+    objDeckSnap: null,
+    mDeckSnap: null,
     zhanMode: true
   };
 }
@@ -61,13 +67,14 @@ function updateOverallProgress() {
   const chCount = Object.values(STATE.chaptersDone).filter(Boolean).length;
   const mCount = Object.values(STATE.mistakesOk).filter(Boolean).length;
   const fCount = Object.values(STATE.flashMaster).filter(Boolean).length;
+  const objCount = OBJECTIVE_102.filter(q => STATE.objOk && STATE.objOk[q.id]).length;
   const totalUnits = CHAPTERS.length + MISTAKES_35.length + FLASHCARDS.length;
   const doneUnits = chCount + mCount + fCount;
   const pct = Math.round((doneUnits / totalUnits) * 100);
   document.getElementById("overall-pct").textContent = pct + "%";
   document.getElementById("overall-bar").style.width = pct + "%";
   document.getElementById("overall-detail").textContent =
-    `章节 ${chCount}/${CHAPTERS.length} · 错题 ${mCount}/${MISTAKES_35.length} · 记忆卡 ${fCount}/${FLASHCARDS.length}`;
+    `章节 ${chCount}/${CHAPTERS.length} · 错题 ${mCount}/${MISTAKES_35.length} · 卡 ${fCount}/${FLASHCARDS.length} · 题 ${objCount}/${OBJECTIVE_102.length}`;
 }
 
 // ========== HOME: TRAPS & STUDY PLAN ==========
@@ -467,6 +474,103 @@ function zhanVictoryCard(deck, restartFn, shuffleFn, backFn) {
   </div>`;
 }
 
+// ========== ZHAN DECK SNAPSHOT PERSISTENCE (AUTO-RESUME & BANK-GROWTH SAFE) ==========
+function packZhanDeck(deck, filter) {
+  return {
+    filter: filter || "all",
+    baseIds: deck.base.map(q => String(q.id)),
+    queueIds: deck.queue.map(q => String(q.id)),
+    idx: deck.idx,
+    slain: [...deck.slain],
+    wrongCnt: { ...deck.wrongCnt },
+    requeueTotal: deck.requeueTotal || 0,
+    finished: !!deck.finished,
+    session: { ...deck.session }
+  };
+}
+
+function unpackZhanDeck(snap, allItems, expectedList) {
+  if (!snap || !Array.isArray(snap.baseIds) || !Array.isArray(snap.queueIds)) return null;
+  const map = new Map(allItems.map(q => [String(q.id), q]));
+  const base = snap.baseIds.map(id => map.get(String(id))).filter(Boolean);
+  const queue = snap.queueIds.map(id => map.get(String(id))).filter(Boolean);
+  if (!base.length || !queue.length) return null;
+
+  const slain = new Set((snap.slain || []).map(String).filter(id => map.has(id)));
+  const session = {};
+  if (snap.session && typeof snap.session === "object") {
+    for (const [k, v] of Object.entries(snap.session)) {
+      const i = Number(k);
+      if (i >= 0 && i < queue.length && v && typeof v === "object") session[i] = v;
+    }
+  }
+  const deck = {
+    base,
+    queue,
+    idx: Math.max(0, Math.min(queue.length - 1, Number(snap.idx) || 0)),
+    session,
+    slain,
+    wrongCnt: snap.wrongCnt && typeof snap.wrongCnt === "object" ? { ...snap.wrongCnt } : {},
+    requeueTotal: Number(snap.requeueTotal) || 0,
+    finished: !!snap.finished
+  };
+
+  if (expectedList && (snap.filter === "all" || snap.filter === "new")) {
+    const have = new Set(deck.base.map(q => String(q.id)));
+    let firstAddedIdx = -1;
+    for (const q of expectedList) {
+      const k = String(q.id);
+      if (!have.has(k)) {
+        if (firstAddedIdx < 0) firstAddedIdx = deck.queue.length;
+        deck.base.push(q);
+        deck.queue.push(q);
+        have.add(k);
+      }
+    }
+    if (firstAddedIdx >= 0 && deck.finished) {
+      deck.finished = false;
+      deck.idx = firstAddedIdx;
+    }
+  }
+  return deck;
+}
+
+function seedDeckFromOkMap(items, okMap) {
+  const deck = createZhanDeck(items);
+  let firstUnslain = -1;
+  deck.queue.forEach((q, i) => {
+    if (okMap && okMap[q.id]) {
+      deck.slain.add(String(q.id));
+      deck.session[i] = {
+        done: true,
+        ok: true,
+        sel: q.type === "multi" ? [...String(q.ans)] : [q.ans],
+        prevMiss: 0,
+        missNum: 0,
+        requeueSteps: 0
+      };
+    } else if (firstUnslain < 0) {
+      firstUnslain = i;
+    }
+  });
+  if (deck.base.length > 0 && deck.slain.size >= deck.base.length) {
+    deck.finished = true;
+    deck.idx = deck.queue.length - 1;
+  } else if (firstUnslain >= 0) {
+    deck.idx = firstUnslain;
+  }
+  return deck;
+}
+
+function getObjListByFilter(f) {
+  if (f === "all") return [...OBJECTIVE_102];
+  if (f === "new") return OBJECTIVE_102.filter(x => x.isNew);
+  if (f === "new33") return OBJECTIVE_102.slice(287);
+  if (f === "unslain") return OBJECTIVE_102.filter(x => !(STATE.objOk && STATE.objOk[x.id]));
+  if (f === "wrong") return OBJECTIVE_102.filter(x => STATE.objWrong && STATE.objWrong[x.id]);
+  return OBJECTIVE_102.filter(x => x.tag === f);
+}
+
 // ========== VIEW 7: PRACTICE CENTER ==========
 let pMode = "mistakes";
 let mChFilter = "all";
@@ -475,7 +579,76 @@ let mSession = {};
 let mDeck = createZhanDeck(MISTAKES_35);
 let objFilter = "all";
 let objDeck = createZhanDeck(OBJECTIVE_102);
-let objWrongSet = new Set();
+
+function saveObjDeckSnap() {
+  STATE.objDeckSnap = packZhanDeck(objDeck, objFilter);
+  saveStore();
+}
+
+function saveMDeckSnap() {
+  STATE.mDeckSnap = packZhanDeck(mDeck, mChFilter);
+  saveStore();
+}
+
+function initDbDecks() {
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
+
+  const os = STATE.objDeckSnap;
+  if (os && os.filter) {
+    const expected = (os.filter === "all" || os.filter === "new") ? getObjListByFilter(os.filter) : null;
+    const restored = unpackZhanDeck(os, OBJECTIVE_102, expected);
+    if (restored) {
+      objFilter = os.filter;
+      objDeck = restored;
+    } else {
+      objFilter = "all";
+      objDeck = seedDeckFromOkMap(OBJECTIVE_102, STATE.objOk);
+    }
+  } else if (Object.values(STATE.objOk).some(Boolean)) {
+    objFilter = "all";
+    objDeck = seedDeckFromOkMap(OBJECTIVE_102, STATE.objOk);
+    STATE.objDeckSnap = packZhanDeck(objDeck, objFilter);
+    saveStore();
+  } else {
+    objFilter = "all";
+    objDeck = createZhanDeck(OBJECTIVE_102);
+  }
+
+  const ms = STATE.mDeckSnap;
+  if (ms && ms.filter) {
+    const restoredM = unpackZhanDeck(ms, MISTAKES_35, null);
+    if (restoredM) {
+      mChFilter = ms.filter;
+      mDeck = restoredM;
+    } else {
+      mChFilter = "all";
+      mDeck = seedDeckFromOkMap(MISTAKES_35, STATE.mistakesOk);
+    }
+  } else if (Object.values(STATE.mistakesOk).some(Boolean)) {
+    mChFilter = "all";
+    mDeck = seedDeckFromOkMap(MISTAKES_35, STATE.mistakesOk);
+    STATE.mDeckSnap = packZhanDeck(mDeck, mChFilter);
+    saveStore();
+  } else {
+    mChFilter = "all";
+    mDeck = createZhanDeck(MISTAKES_35);
+  }
+}
+
+function markOld287Mastered() {
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
+  OBJECTIVE_102.slice(0, 287).forEach(q => {
+    STATE.objOk[q.id] = true;
+    delete STATE.objWrong[q.id];
+  });
+  objFilter = "unslain";
+  objDeck = createZhanDeck(getObjListByFilter("unslain"));
+  document.querySelectorAll("[data-pmode]").forEach(b => b.classList.toggle("active", b.dataset.pmode === "objective"));
+  saveObjDeckSnap();
+  renderPractice();
+}
 
 function isZhanOn() {
   return STATE.zhanMode !== false;
@@ -487,6 +660,8 @@ function toggleZhanMode() {
     zhanSyncUnslain(objDeck);
     zhanSyncUnslain(mDeck);
   }
+  STATE.objDeckSnap = packZhanDeck(objDeck, objFilter);
+  STATE.mDeckSnap = packZhanDeck(mDeck, mChFilter);
   saveStore();
   renderPractice();
 }
@@ -494,6 +669,7 @@ function toggleZhanMode() {
 function rebuildMistakesDeck() {
   const items = mChFilter === "all" ? MISTAKES_35 : MISTAKES_35.filter(x => x.ch === mChFilter);
   mDeck = createZhanDeck(items);
+  saveMDeckSnap();
 }
 
 function shuffleMistakesDeck() {
@@ -503,11 +679,13 @@ function shuffleMistakesDeck() {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   mDeck = createZhanDeck(arr);
+  saveMDeckSnap();
   renderPractice();
 }
 
 function restartMistakesDeck() {
   mDeck = createZhanDeck(mDeck.base);
+  saveMDeckSnap();
   renderPractice();
 }
 
@@ -516,6 +694,7 @@ function switchPractice(mode, btn) {
   if (mode === "objective" && objFilter === "new") {
     objFilter = "all";
     objDeck = createZhanDeck(OBJECTIVE_102);
+    saveObjDeckSnap();
   }
   document.querySelectorAll("[data-pmode]").forEach(b => b.classList.toggle("active", b.dataset.pmode === mode));
   renderPractice();
@@ -525,6 +704,7 @@ function openNewSampleDrill() {
   pMode = "objective";
   objFilter = "new";
   objDeck = createZhanDeck(OBJECTIVE_102.filter(x => x.isNew));
+  saveObjDeckSnap();
   document.querySelectorAll("[data-pmode]").forEach(b => b.classList.toggle("active", b.dataset.pmode === "newsample"));
   goView("practice");
   renderPractice();
@@ -705,7 +885,8 @@ function pickMZhanSingle(key) {
   if (!m) return;
   const ok = key === m.ans;
   if (!zhanRecordAnswer(mDeck, isZhanOn(), m, ok, [key])) return;
-  if (ok) { STATE.mistakesOk[m.id] = true; saveStore(); }
+  if (ok) STATE.mistakesOk[m.id] = true;
+  saveMDeckSnap();
   renderPractice();
 }
 function toggleMZhanMulti(key) {
@@ -722,7 +903,8 @@ function submitMZhanMulti() {
   if (st.done) return;
   const ok = [...st.sel].sort().join("") === m.ans;
   zhanRecordAnswer(mDeck, isZhanOn(), m, ok, st.sel);
-  if (ok) { STATE.mistakesOk[m.id] = true; saveStore(); }
+  if (ok) STATE.mistakesOk[m.id] = true;
+  saveMDeckSnap();
   renderPractice();
 }
 function checkMZhanFill() {
@@ -732,17 +914,20 @@ function checkMZhanFill() {
   const up = val.toUpperCase();
   const ok = up.length > 0 && m.accept.every(tok => up.includes(tok.toUpperCase()));
   if (!zhanRecordAnswer(mDeck, isZhanOn(), m, ok, [val])) return;
-  if (ok) { STATE.mistakesOk[m.id] = true; saveStore(); }
+  if (ok) STATE.mistakesOk[m.id] = true;
+  saveMDeckSnap();
   renderPractice();
 }
 function revealMZhanFill() {
   const m = mDeck.queue[mDeck.idx];
   if (!m) return;
   if (!zhanRecordAnswer(mDeck, isZhanOn(), m, false, [""])) return;
+  saveMDeckSnap();
   renderPractice();
 }
 function moveMistakeZhan(d) {
   zhanMove(mDeck, d, isZhanOn());
+  saveMDeckSnap();
   renderPractice();
 }
 
@@ -779,15 +964,11 @@ function checkMFill(id) {
 
 function setObjFilter(f) {
   objFilter = f;
-  let list;
-  if (f === "all") list = [...OBJECTIVE_102];
-  else if (f === "new") list = OBJECTIVE_102.filter(x => x.isNew);
-  else if (f === "wrong") list = [...objWrongSet];
-  else list = OBJECTIVE_102.filter(x => x.tag === f);
-  objDeck = createZhanDeck(list);
+  objDeck = createZhanDeck(getObjListByFilter(f));
   document.querySelectorAll("[data-pmode]").forEach(b => {
     b.classList.toggle("active", b.dataset.pmode === (f === "new" ? "newsample" : "objective"));
   });
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -798,11 +979,13 @@ function shuffleObj() {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   objDeck = createZhanDeck(arr);
+  saveObjDeckSnap();
   renderPractice();
 }
 
 function restartObj() {
   objDeck = createZhanDeck(objDeck.base);
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -868,6 +1051,10 @@ function renderObjectivePanel(container) {
   }
 
   const totalObj = OBJECTIVE_102.length;
+  const cumOk = OBJECTIVE_102.filter(x => STATE.objOk && STATE.objOk[x.id]).length;
+  const cumWrong = OBJECTIVE_102.filter(x => STATE.objWrong && STATE.objWrong[x.id]).length;
+  const old287Done = OBJECTIVE_102.slice(0, 287).filter(x => STATE.objOk && STATE.objOk[x.id]).length;
+  const new33Cnt = Math.max(0, totalObj - 287);
   const newCnt = OBJECTIVE_102.filter(x => x.isNew).length;
   const cnt2425 = OBJECTIVE_102.filter(x => x.tag === "24-25官方样题").length;
   const cnt2021 = OBJECTIVE_102.filter(x => x.tag === "2021数据库题库").length;
@@ -876,17 +1063,29 @@ function renderObjectivePanel(container) {
   const cntSingle = OBJECTIVE_102.filter(x => x.tag === "高频单选").length;
   const cntMulti = OBJECTIVE_102.filter(x => x.tag === "多选强化").length;
 
+  const recoverBanner = old287Done < 287 ? `
+    <div class="card" style="border-left:4px solid var(--good);background:var(--good-soft);padding:12px 16px;margin-bottom:12px;">
+      <div class="card-header-row" style="gap:10px;flex-wrap:wrap;">
+        <div style="font-size:13.5px;"><b>💡 昨天已刷完原 287 题但本地没同步上？</b>（当前累计已斩 ${cumOk}/${totalObj}，现已开启自动断点续刷，刷新不再丢失！）</div>
+        <button class="btn good small" onclick="markOld287Mastered()">✅ 一键恢复原 287 题进度 → 只刷今日新增 ${new33Cnt} 题</button>
+      </div>
+    </div>` : "";
+
   container.innerHTML = `
+    ${recoverBanner}
     <div class="card">
       <div class="card-header-row">
         <div>
           <span class="tag good">⚔️ 本轮已斩 ${objDeck.slain.size} / ${objDeck.base.length}</span>
-          <span class="tag ${pend > 0 ? "bad" : "blue"}">🔁 待复仇 ${pend} 题</span>
-          <span class="tag purple">本轮曾错 ${objWrongSet.size} 题</span>
+          <span class="tag blue">✅ 累计已斩 ${cumOk} / ${totalObj}</span>
+          <span class="tag ${pend > 0 ? "bad" : "purple"}">🔁 待复仇 ${pend} 题</span>
+          <span class="tag bad">持久错题本 ${cumWrong} 题</span>
         </div>
         <div class="filter-row">
           <select onchange="setObjFilter(this.value)">
             <option value="all" ${objFilter === "all" ? "selected" : ""}>全部 ${totalObj} 题</option>
+            <option value="unslain" ${objFilter === "unslain" ? "selected" : ""}>📌 仅刷未斩题目 (${totalObj - cumOk})</option>
+            <option value="new33" ${objFilter === "new33" ? "selected" : ""}>🆕 仅刷今日新增 ${new33Cnt} 题 (n186–n218)</option>
             <option value="new" ${objFilter === "new" ? "selected" : ""}>✨ 仅刷最新补充样题 (${newCnt})</option>
             <option value="24-25官方样题" ${objFilter === "24-25官方样题" ? "selected" : ""}>📘 24-25官方样题 (${cnt2425})</option>
             <option value="2021数据库题库" ${objFilter === "2021数据库题库" ? "selected" : ""}>📗 2021数据库题库精选 (${cnt2021})</option>
@@ -894,7 +1093,7 @@ function renderObjectivePanel(container) {
             <option value="高频判断" ${objFilter === "高频判断" ? "selected" : ""}>高频判断题 (${cntJudge})</option>
             <option value="高频单选" ${objFilter === "高频单选" ? "selected" : ""}>高频单选题 (${cntSingle})</option>
             <option value="多选强化" ${objFilter === "多选强化" ? "selected" : ""}>高频多选题 (${cntMulti})</option>
-            <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷本轮错题 (${objWrongSet.size})</option>
+            <option value="wrong" ${objFilter === "wrong" ? "selected" : ""}>🔥 仅刷持久错题本 (${cumWrong})</option>
           </select>
           <button class="btn small ${zhanOn ? "good" : ""}" onclick="toggleZhanMode()">${zhanOn ? "⚔️ 斩题模式：开" : "📖 普通模式"}</button>
           <button class="btn small soft" onclick="shuffleObj()">🔀 随机打乱</button>
@@ -912,13 +1111,15 @@ function pickObjSingle(k) {
   if (!q) return;
   const ok = k === q.ans;
   if (!zhanRecordAnswer(objDeck, isZhanOn(), q, ok, [k])) return;
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
   if (ok) {
-    if (!STATE.objOk) STATE.objOk = {};
     STATE.objOk[q.id] = true;
-    saveStore();
+    delete STATE.objWrong[q.id];
   } else {
-    objWrongSet.add(q);
+    STATE.objWrong[q.id] = true;
   }
+  saveObjDeckSnap();
   renderPractice();
 }
 function toggleObjMulti(k) {
@@ -935,17 +1136,20 @@ function submitObjMulti() {
   if (st.done) return;
   const ok = [...st.sel].sort().join("") === q.ans;
   zhanRecordAnswer(objDeck, isZhanOn(), q, ok, st.sel);
+  if (!STATE.objOk) STATE.objOk = {};
+  if (!STATE.objWrong) STATE.objWrong = {};
   if (ok) {
-    if (!STATE.objOk) STATE.objOk = {};
     STATE.objOk[q.id] = true;
-    saveStore();
+    delete STATE.objWrong[q.id];
   } else {
-    objWrongSet.add(q);
+    STATE.objWrong[q.id] = true;
   }
+  saveObjDeckSnap();
   renderPractice();
 }
 function moveObj(d) {
   zhanMove(objDeck, d, isZhanOn());
+  saveObjDeckSnap();
   renderPractice();
 }
 
@@ -1271,6 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (confirm("确定要清空所有本地打卡、章节完成和错题攻克进度吗？")) {
       localStorage.removeItem(STORE_KEY);
       STATE = loadStore();
+      initDbDecks();
       renderHome(); selectChapter(activeChapterIdx); renderSqlList(); renderFlash(); renderPractice(); updateOverallProgress();
     }
   });
@@ -1292,6 +1497,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderSqlList();
   renderErView();
   renderFlash();
+  initDbDecks();
   renderPractice();
   renderMockPaper();
   initSearch();
