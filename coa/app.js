@@ -67,7 +67,7 @@ function goView(viewId, param) {
 
 function updateOverallProgress() {
   const chCount = Object.values(STATE.chaptersDone).filter(Boolean).length;
-  const probCount = Object.values(STATE.probsDone).filter(Boolean).length;
+  const probCount = BIG_PROBLEMS.filter(p => STATE.probsDone[p.id]).length;
   const flashCount = Object.values(STATE.flashMaster).filter(Boolean).length;
   const mcqCount = MCQ_120.filter(q => STATE.mcqOk[q.id]).length;
 
@@ -172,7 +172,7 @@ function renderProblems() {
     const done = !!STATE.probsDone[p.id];
     return `<div class="q-card" id="prob-card-${p.id}">
       <div class="q-meta">
-        <span class="tag ${p.tag === "官方参考" ? "orange" : "purple"}">${p.tag} #${p.id}</span>
+        <span class="tag ${p.tag === "官方参考" ? "orange" : p.tag === "学习通作业" ? "good" : "purple"}">${p.tag} #${p.id}</span>
         <span class="tag">${p.ch}</span>
         ${done ? '<span class="tag good">✅ 已独立做出</span>' : ""}
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
@@ -536,7 +536,8 @@ function toggleZhanMode() {
 function rebuildPracticeList() {
   let list;
   if (pracFilter === "all") list = [...MCQ_120];
-  else if (pracFilter === "supplement") list = MCQ_120.filter(q => q.id > 120 && !q.src.startsWith("补充·选择题汇总"));
+  else if (pracFilter === "supplement") list = MCQ_120.filter(q => q.id > 120 && !q.src.startsWith("补充·选择题汇总") && !q.src.startsWith("学习通作业·"));
+  else if (pracFilter === "xuexitong") list = MCQ_120.filter(q => q.src.startsWith("学习通作业·"));
   else if (pracFilter === "pdf677") list = MCQ_120.filter(q => q.src.startsWith("补充·选择题汇总"));
   else if (pracFilter === "wrong") list = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
   else if (pracFilter === "unmastered") list = MCQ_120.filter(q => !STATE.mcqOk[q.id]);

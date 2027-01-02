@@ -393,6 +393,177 @@ const FLASHCARDS = [
 // ============================================================
 // 16 WORKED BIG PROBLEMS (10 OFFICIAL REF + 6 EXTENDED)
 // ============================================================
+
+const SVG_XUE_CPU1 = `
+<svg viewBox="0 0 560 400" width="520" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="xue1-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="544" height="384" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="280" y="30" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e293b">学习通·处理器设计 #1：嵌入式处理器 CPU 结构图（部件 a/b/c/d）</text>
+
+  <!-- 主存储器 M -->
+  <rect x="130" y="46" width="300" height="38" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="280" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">主存储器 M（MM）</text>
+
+  <!-- a (MDR) & c (MAR) -->
+  <rect x="172" y="114" width="60" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="202" y="138" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">a</text>
+
+  <rect x="332" y="114" width="60" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="362" y="138" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">c</text>
+
+  <!-- Bidirectional arrows M <-> a, M <-> c -->
+  <line x1="202" y1="86" x2="202" y2="112" stroke="#1e293b" stroke-width="1.8" marker-start="url(#xue1-arr)" marker-end="url(#xue1-arr)"/>
+  <line x1="362" y1="86" x2="362" y2="112" stroke="#1e293b" stroke-width="1.8" marker-start="url(#xue1-arr)" marker-end="url(#xue1-arr)"/>
+
+  <!-- AC -->
+  <rect x="68" y="182" width="84" height="42" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="110" y="208" text-anchor="middle" font-size="14" font-weight="800" fill="#5b21b6">AC</text>
+
+  <!-- AC -> a -->
+  <polyline points="110,182 110,133 170,133" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- a -> ALU (down) -->
+  <line x1="202" y1="152" x2="202" y2="262" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- AC -> ALU (down) -->
+  <line x1="110" y1="224" x2="110" y2="262" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- b (IR) -->
+  <rect x="256" y="198" width="54" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="283" y="222" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">b</text>
+
+  <!-- a -> b and a -> c horizontal bus -->
+  <line x1="202" y1="176" x2="360" y2="176" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <circle cx="202" cy="176" r="3" fill="#1e293b"/>
+  <line x1="283" y1="176" x2="283" y2="196" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <circle cx="283" cy="176" r="3" fill="#1e293b"/>
+
+  <!-- d (PC) -->
+  <rect x="335" y="264" width="54" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="362" y="288" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">d</text>
+
+  <!-- d -> c (up) -->
+  <line x1="362" y1="264" x2="362" y2="154" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- +1 -> d -->
+  <line x1="426" y1="283" x2="391" y2="283" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <text x="434" y="288" font-size="13.5" font-weight="800" fill="#0f172a">+1</text>
+
+  <!-- b -> 操作控制器 -->
+  <line x1="283" y1="236" x2="283" y2="334" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <rect x="232" y="336" width="108" height="36" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="286" y="359" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">操作控制器</text>
+
+  <!-- b -> c and b -> d -->
+  <polyline points="298,236 298,248 360,248" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <polyline points="298,248 298,314 362,314 362,304" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- ALU trapezoid -->
+  <polygon points="80,264 232,264 210,308 102,308" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="156" y="292" text-anchor="middle" font-size="15" font-weight="800" fill="#991b1b">ALU</text>
+
+  <!-- ALU -> AC loopback -->
+  <polyline points="124,308 124,322 40,322 40,203 66,203" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+
+  <!-- ALU -> 状态寄存器 -->
+  <line x1="186" y1="308" x2="186" y2="334" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue1-arr)"/>
+  <rect x="122" y="336" width="102" height="36" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+  <text x="173" y="359" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">状态寄存器</text>
+
+  <!-- Legend -->
+  <text x="456" y="138" font-size="11.5" fill="#64748b">提示：填英文缩写</text>
+  <text x="456" y="156" font-size="11.5" fill="#64748b">a / b / c / d 对应</text>
+  <text x="456" y="174" font-size="11.5" fill="#64748b">MDR / IR / MAR / PC</text>
+</svg>`;
+
+const SVG_XUE_CPU2 = `
+<svg viewBox="0 0 640 395" width="600" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="xue2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="624" height="379" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="320" y="30" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e293b">学习通·处理器设计 #2：单总线 CPU 数据通路图（ADD R₁, (R₂)）</text>
+
+  <!-- Top internal bidirectional bus -->
+  <polygon points="32,58 50,48 50,54 590,54 590,48 608,58 590,68 590,62 50,62 50,68" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="320" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">CPU 内部单总线</text>
+
+  <!-- IR (left) -->
+  <line x1="88" y1="62" x2="88" y2="96" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+  <rect x="46" y="98" width="84" height="34" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="88" y="120" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">IR</text>
+
+  <!-- 移位器 (center top) -->
+  <line x1="274" y1="98" x2="274" y2="64" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+  <rect x="226" y="98" width="96" height="34" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="274" y="120" text-anchor="middle" font-size="13.5" font-weight="700" fill="#166534">移位器</text>
+
+  <!-- ALU (notched top) -->
+  <line x1="274" y1="158" x2="274" y2="134" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+  <polygon points="184,186 218,144 256,144 274,160 292,144 330,144 364,186" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="274" y="176" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">ALU</text>
+  <text x="220" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f1d1d">A</text>
+  <text x="328" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f1d1d">B</text>
+  <line x1="354" y1="164" x2="386" y2="164" stroke="#1e293b" stroke-width="1.6" marker-start="url(#xue2-arr)" marker-end="url(#xue2-arr)"/>
+  <text x="404" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">CO</text>
+
+  <!-- LA & LB -->
+  <rect x="174" y="206" width="60" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="204" y="227" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5b21b6">LA</text>
+  <line x1="204" y1="206" x2="204" y2="188" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+
+  <rect x="314" y="206" width="60" height="32" rx="5" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.8"/>
+  <text x="344" y="227" text-anchor="middle" font-size="13.5" font-weight="800" fill="#5b21b6">LB</text>
+  <line x1="344" y1="206" x2="344" y2="188" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+
+  <!-- Bus -> LA -->
+  <polyline points="154,62 154,222 172,222" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+
+  <!-- Register File R0..R3, PC -->
+  <rect x="234" y="264" width="80" height="100" rx="5" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+  <line x1="234" y1="284" x2="314" y2="284" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="234" y1="304" x2="314" y2="304" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="234" y1="324" x2="314" y2="324" stroke="#94a3b8" stroke-width="1.2"/>
+  <line x1="234" y1="344" x2="314" y2="344" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="274" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">R₀</text>
+  <text x="274" y="299" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">R₁</text>
+  <text x="274" y="319" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">R₂</text>
+  <text x="274" y="339" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">R₃</text>
+  <text x="274" y="359" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">PC</text>
+
+  <!-- Register file -> LA/LB -->
+  <line x1="274" y1="264" x2="274" y2="246" stroke="#1e293b" stroke-width="1.8"/>
+  <polyline points="274,246 218,246 218,240" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+  <polyline points="274,246 330,246 330,240" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+  <!-- Extra right input arrow to LB -->
+  <line x1="362" y1="260" x2="362" y2="240" stroke="#1e293b" stroke-width="1.6" marker-end="url(#xue2-arr)"/>
+
+  <!-- Bus -> Register file (bottom loop) -->
+  <polyline points="444,62 444,358 316,358" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+
+  <!-- Right side: MDR, M, MAR -->
+  <rect x="478" y="98" width="84" height="34" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="520" y="120" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0c4a6e">MDR</text>
+  <line x1="520" y1="64" x2="520" y2="96" stroke="#1e293b" stroke-width="1.8" marker-start="url(#xue2-arr)" marker-end="url(#xue2-arr)"/>
+
+  <rect x="478" y="182" width="84" height="38" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+  <text x="520" y="206" text-anchor="middle" font-size="14" font-weight="800" fill="#0c4a6e">M（主存）</text>
+  <line x1="520" y1="134" x2="520" y2="180" stroke="#1e293b" stroke-width="1.8" marker-start="url(#xue2-arr)" marker-end="url(#xue2-arr)"/>
+
+  <rect x="478" y="266" width="84" height="34" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="520" y="288" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">MAR</text>
+  <line x1="520" y1="266" x2="520" y2="222" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+
+  <!-- Bus -> MAR -->
+  <polyline points="586,62 586,283 564,283" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#xue2-arr)"/>
+</svg>`;
+
 const BIG_PROBLEMS = [
   {
     id: 1,
@@ -724,6 +895,181 @@ for (i = 0; i &lt; 256; i++)               for (j = 0; j &lt; 256; j++)
     &nbsp;&nbsp;&nbsp;• <b>0AC5H：</b><code>0AC5H = 2 × 400H + 2C5H</code> → 虚页号 = 2，存在位 = 1，查得页框号 = 4 → 物理地址 = <code>4 × 400H + 2C5H = <b>12C5H</b></code>（题库 #74 原题！）。<br/>
     &nbsp;&nbsp;&nbsp;• <b>0E10H：</b><code>0E10H = 3 × 400H + 210H</code> → 虚页号 = 3，存在位 = 1，查得页框号 = <b>10（即 AH！）</b> → 物理地址 = <code>AH × 400H + 210H = <b>2A10H</b></code>。<br/>
     &nbsp;&nbsp;&nbsp;• <b>1008H：</b><code>1008H = 4 × 400H + 008H</code> → 虚页号 = 4，查页表发现<b>存在位 = 0</b> → 直接报告<b>缺页异常（Page Fault）</b>，绝不能用后面的 12 去拼地址！`
+  },
+  {
+    id: 17,
+    tag: "学习通作业",
+    ch: "第1章 概述与性能",
+    title: "【学习通·习题1 #1】双机 CPI 与 MIPS 性能对比（600 MHz vs 800 MHz）",
+    lab: { tab: "perf" },
+    stem: `假定计算机 1 和计算机 2 以不同的方式实现了相同的指令集，共有 A、B、C、D 四类指令，占比分别为 <b>40%、20%、15%、25%</b>。机器 1 和机器 2 的主频分别为 <b>600 MHz</b> 和 <b>800 MHz</b>，各类指令在两机器上的 CPI 如下表所示。求两机器的 <code>CPI</code> 与 <code>MIPS</code> 各为多少？
+    <table class="mini-tbl" style="margin:8px 0;">
+      <tr><th>指令类型</th><th>A（40%）</th><th>B（20%）</th><th>C（15%）</th><th>D（25%）</th></tr>
+      <tr><td><b>CPI₁（600 MHz）</b></td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+      <tr><td><b>CPI₂（800 MHz）</b></td><td>2</td><td>2</td><td>3</td><td>4</td></tr>
+    </table>`,
+    solution: `<b>第一步：加权平均公式 CPI = Σ(指令占比 × 该类 CPI)</b><br/>
+    • 机器 1：<code>CPI₁ = 0.4×2 + 0.2×3 + 0.15×4 + 0.25×5 = 0.8 + 0.6 + 0.6 + 1.25 = <b>3.25</b></code><br/>
+    • 机器 2：<code>CPI₂ = 0.4×2 + 0.2×2 + 0.15×3 + 0.25×4 = 0.8 + 0.4 + 0.45 + 1.0 = <b>2.65</b></code><br/>
+    <b>第二步：用 MIPS = 主频(MHz) / CPI</b><br/>
+    • 机器 1：<code>MIPS₁ = 600 / 3.25 ≈ <b>184.62（学习通参考取整：185）</b></code><br/>
+    • 机器 2：<code>MIPS₂ = 800 / 2.65 ≈ <b>301.89（学习通参考取整：302）</b></code><br/>
+    <b>💡 小贴士：</b>你在学习通填的 <code>3.25 / 184.62 / 2.65 / 301.89</code> 完全正确，只是系统按四舍五入整数判分写了 185 / 302！`
+  },
+  {
+    id: 18,
+    tag: "学习通作业",
+    ch: "第1章 概述与性能",
+    title: "【学习通·习题1 #2】编译优化使 A 类指令减半：CPI 升、MIPS 降反例",
+    lab: { tab: "perf" },
+    stem: `某程序编译后目标代码由 A、B、C、D 四类指令组成，占比分别为 <b>40%、20%、15%、25%</b>，CPI 分别为 <b>1、2、2、2</b>。现对程序进行编译优化，使 <b>A 类指令数减少一半</b>，其他指令数不变，计算机 CPU 主频为 <b>500 MHz</b>。求：<br/>
+    （1）优化前、后的 CPI；<br/>
+    （2）优化前、后的 MIPS；<br/>
+    （3）通过结果你能得出什么结论？`,
+    solution: `<b>（1）优化前、后 CPI：</b><br/>
+    • 优化前：<code>CPI前 = 0.4×1 + 0.2×2 + 0.15×2 + 0.25×2 = 0.4 + 0.4 + 0.3 + 0.5 = <b>1.6</b></code><br/>
+    • 优化后（<b>千万要重新算总比例！</b>设原总指令 100 条）：A 减半剩 20 条，B=20、C=15、D=25，总条数变为 <code>20+20+15+25 = <b>80 条</b></code>！<br/>
+    <code>CPI后 = (20×1 + 20×2 + 15×2 + 25×2) / 80 = 140 / 80 = <b>1.75</b></code><br/>
+    <b>（2）优化前、后 MIPS：</b><br/>
+    • 优化前：<code>MIPS前 = 500 / 1.6 = <b>312.5</b></code><br/>
+    • 优化后：<code>MIPS后 = 500 / 1.75 ≈ <b>285.71（学习通参考：285.7）</b></code><br/>
+    <b>（3）结论（学习通标准表述）：</b><br/>
+    <code>优化后 CPI 增加，MIPS 减少，优化失败，应尝试降低 CPI 最大指令的比例。</code><br/>
+    <b>💡 零基础理解：</b>为什么 A 类变少了总速度指标 MIPS 反而下降？因为我们砍掉的是本来跑得最快（CPI=1）的简单指令，剩下的慢指令占比相对变高了！但实际总执行时间（140 周期 vs 160 周期）其实是<b>缩短</b>了，所以 MIPS 并不总是能反映真实性能提升！`
+  },
+  {
+    id: 19,
+    tag: "学习通作业",
+    ch: "第2章 数据表示与校验",
+    title: "【学习通·习题2 #1】🔥 错题复盘：C 语言有符号 / 无符号跨类型打印",
+    lab: { tab: "bin" },
+    stem: `C 语言中允许无符号数和有符号整数之间的转换。下面是一段 32 位计算机上的 C 语言代码：<br/>
+    <pre class="code-box" style="margin:8px 0;">int x = -1;
+unsigned u = 2147483648;
+printf("x=%u=%d\n", x, x);
+printf("u=%u=%d\n", u, u);</pre>
+    （1）给出上述程序段的输出结果；<br/>
+    （2）分析上述结果出现的原因。`,
+    solution: `<b>（1）32 位机标准输出结果：</b><br/>
+    <pre class="code-box" style="margin:6px 0;">x=4294967295=-1
+u=2147483648=-2147483648</pre>
+    <b>（2）原因剖析（考试得分点）：</b><br/>
+    • <code>int x = -1</code> 在 32 位机中以补码存放，机器数为全 1：<code>0xFFFFFFFF</code>（32 个 1）。<br/>
+    &nbsp;&nbsp;- 按 <code>%u</code>（无符号）解释：<code>2³² − 1 = <b>4294967295</b></code>。<br/>
+    &nbsp;&nbsp;- 按 <code>%d</code>（有符号补码）解释：最高位权重为 <code>−2³¹</code>，真值为 <code><b>-1</b></code>。<br/>
+    • <code>unsigned u = 2147483648</code>（即 <code>2³¹</code>）在 32 位机中的机器数为 <code>0x80000000</code>（最高位 1，其余全 0）。<br/>
+    &nbsp;&nbsp;- 按 <code>%u</code> 解释：<code><b>2147483648</b></code>。<br/>
+    &nbsp;&nbsp;- 按 <code>%d</code>（有符号补码）解释：这是 32 位补码最小负数 <code>−2³¹ = <b>-2147483648</b></code>。<br/>
+    <b>💡 本质口诀：</b>类型转换和 <code>printf</code> 格式化输出<b>不会改变底层的 32 位 0/1 比特串</b>，变的只是对同一串二进制位的解释规则！`
+  },
+  {
+    id: 20,
+    tag: "学习通作业",
+    ch: "第2章 数据表示与校验",
+    title: "【学习通·习题2 #2】🔥 错题复盘：57/128 与 -69/128 的补码浮点规格化编码",
+    lab: { tab: "ieee" },
+    stem: `将下列十进制数表示成二进制<b>浮点规格化数</b>，阶码 <b>4 位</b>，尾数 <b>10 位</b>（各含 1 位符号），阶码和尾数<b>均用补码表示</b>：<br/>
+    （1）<code>57/128</code> 的 4 位阶码和 10 位尾数；<br/>
+    （2）<code>-69/128</code> 的 4 位阶码和 10 位尾数。`,
+    solution: `<b>补码尾数规格化铁律：</b>符号位与小数点后第 1 位必须<b>相异</b>（正数 <code>0.1xxx…</code>，负数 <code>1.0xxx…</code>）！<br/>
+    <b>（1）57/128：</b><br/>
+    • <code>57 = 32 + 16 + 8 + 1 = (111001)₂</code>，除以 <code>128 = 2⁷</code> 得 <code>+0.0111001₂</code>。<br/>
+    • 左移 1 位规格化成 <code>+0.111001₂ × 2⁻¹</code>（此时符号位 0 与小数点后第 1 位 1 相异！）。<br/>
+    • 4 位阶码补码 <code>e = -1</code> → <code><b>1111</b></code>；10 位尾数补码（1 位符号 + 9 位小数）→ <code><b>0111001000</b></code>。<br/>
+    <b>（2）-69/128：</b><br/>
+    • <code>69 = 64 + 4 + 1 = (1000101)₂</code>，所以 <code>-69/128 = -0.1000101₂ × 2⁰</code>。<br/>
+    • 注意先求 10 位尾数补码：原码 <code>1.100010100</code> → 按位取反加 1 得补码 <code>1.011101100</code>。<br/>
+    • 检查是否规格化：符号位 <code>1</code> 与小数点后第 1 位 <code>0</code> 已经<b>相异</b>，无需移位！<br/>
+    • 4 位阶码补码 <code>e = 0</code> → <code><b>0000</b></code>；10 位尾数补码 → <code><b>1011101100</b></code>。<br/>
+    <b>⚠️ 你的错因复盘：</b>你当时把两题阶码都误填成了 <code>1010</code>，只要记住先写二进制小数再看“左移几位才能让符号位与第一位数值相反”就不会再错！`
+  },
+  {
+    id: 21,
+    tag: "学习通作业",
+    ch: "第2章 数据表示与校验",
+    title: "【学习通·习题2 #3】🔥 防坑原题：3 位阶码 + 7 位尾数补码浮点数极值四连问",
+    lab: { tab: "ieee" },
+    stem: `设二进制浮点数的阶码为 <b>3 位</b>，尾数是 <b>7 位</b>，各含 1 位符号位，用<b>模 2 补码</b>表示。分别写出它们所能表示的：<br/>
+    （1）最大正数；<br/>
+    （2）最小正数；<br/>
+    （3）最大负数；<br/>
+    （4）最小负数（各写出 3 位阶码与 7 位尾数）。`,
+    solution: `3 位补码阶码范围：<code>100 (-4) ~ 011 (+3)</code>；7 位补码尾数范围：<code>1.000000 (-1) ~ 0.111111 (1−2⁻⁶)</code>。<br/>
+    <b>（1）最大正数：</b>最大正阶 <code><b>011</b></code>（+3）× 最大正尾数 <code><b>0111111</b></code>（<code>+(1−2⁻⁶)</code>）。<br/>
+    <b>（2）最小正数：</b>最小负阶 <code><b>100</b></code>（-4）× 最小正尾数。<br/>
+    &nbsp;&nbsp;• ⚠️ <b>学习通本题系统答案（按非规格化判分）：</b>阶码 <code><b>100</b></code>，尾数 <code><b>0000001</b></code>（<code>+2⁻⁶ × 2⁻⁴ = +2⁻¹⁰</code>）！<br/>
+    &nbsp;&nbsp;• 若题目明确要求“规格化”，才是 <code>100, 0100000</code>（你上次按规格化填丢了这 5 分，考试务必看清题干有无“规格化”三字！）。<br/>
+    <b>（3）最大负数：</b>最小负阶 <code><b>100</b></code>（-4）× 最接近 0 的负尾数。<br/>
+    &nbsp;&nbsp;• ⚠️ <b>学习通本题系统答案（按非规格化判分）：</b>阶码 <code><b>100</b></code>，尾数 <code><b>1111111</b></code>（<code>-2⁻⁶ × 2⁻⁴ = -2⁻¹⁰</code>）！<br/>
+    &nbsp;&nbsp;• （若按规格化要求，则为 <code>100, 1011111</code>，因为补码最小负尾数规格化要求 <code>1.0xxx…</code> 且 ≠ <code>1.000…</code>。）<br/>
+    <b>（4）最小负数：</b>最大正阶 <code><b>011</b></code>（+3）× 最负尾数 <code><b>1000000</b></code>（-1），即 <code>-1 × 2³ = -8</code>。`
+  },
+  {
+    id: 22,
+    tag: "学习通作业",
+    ch: "第2章 数据表示与校验",
+    title: "【学习通·习题2 #4】16 位四种定点数据表示范围全总结",
+    lab: { tab: "bin" },
+    stem: `分析下列四种情况下，<b>16 位</b>机器数所能表示的数据范围分别是多少？<br/>
+    （1）16 位无符号数；<br/>
+    （2）16 位原码定点小数；<br/>
+    （3）16 位补码定点小数；<br/>
+    （4）16 位补码定点整数。`,
+    solution: `<b>零基础总口诀：</b>先看“有没有符号位”（有符号就少 1 位数值位 <code>n=15</code>），再看“是不是补码”（补码多一个最负端，0 唯一）！<br/>
+    <b>（1）16 位无符号数：</b>全部 16 位都存数值 → <code><b>0 ~ 2¹⁶ − 1</b></code>（即 <code>0 ~ 65535</code>）。<br/>
+    <b>（2）16 位原码定点小数</b>（1 位符号 + 15 位小数）：<code><b>−(1 − 2⁻¹⁵) ~ +(1 − 2⁻¹⁵)</b></code>（<code>±0</code> 占了两种编码，范围对称）。<br/>
+    <b>（3）16 位补码定点小数</b>（1 位符号 + 15 位小数）：<code><b>−1 ~ +(1 − 2⁻¹⁵)</b></code>（<code>1.000…0</code> 专门用来表示 <code>−1</code>）。<br/>
+    <b>（4）16 位补码定点整数</b>（1 位符号 + 15 位整数）：<code><b>−2¹⁵ ~ +(2¹⁵ − 1)</b></code>（即 <code>-32768 ~ +32767</code>）。`
+  },
+  {
+    id: 23,
+    tag: "学习通作业",
+    ch: "第7章 CPU与流水线",
+    title: "【学习通·处理器设计 #1】🔥 50分大题：嵌入式 CPU 部件识别与取指/LDA/ADD/STA 数据通路",
+    stem: `某嵌入式处理器的核心 CPU 结构如图所示（含累加器 AC、条件状态寄存器、运算器 ALU 及 4 个寄存器 a/b/c/d），主存 MM 为外部存储单元，图中箭头定义了各部件间的信息传输逻辑。
+    <div class="svg-box" style="margin:10px 0;">${SVG_XUE_CPU1}</div>
+    （1）标识图中 4 个寄存器 <code>a、b、c、d</code> 的标准部件名称（<b>请写英文缩写！</b>）；<br/>
+    （2）描述<b>取指阶段</b>的数据传输通路；<br/>
+    （3）描述 <b>LDA X</b>（主存读：<code>(X)→AC</code>）执行阶段的完整数据通路；<br/>
+    （4）描述 <b>ADD Y</b>（主存加：<code>(AC)+(Y)→AC</code>）执行阶段的数据传输与运算通路；<br/>
+    （5）描述 <b>STA Z</b>（主存写：<code>(AC)→Z</code>）执行阶段的地址准备与数据写回通路。`,
+    solution: `<b>（1）部件识别（⚠️ 你上次写中文全称被系统判 0 分，机考务必写英文缩写！）：</b><br/>
+    • <code>a = <b>MDR</b></code>（连主存数据，向下送 ALU、向上接 AC）<br/>
+    • <code>b = <b>IR</b></code>（向下送操作控制器译码，地址字段右送 MAR/PC）<br/>
+    • <code>c = <b>MAR</b></code>（只收来自 PC/IR/MDR 的地址并送给主存）<br/>
+    • <code>d = <b>PC</b></code>（右侧有 <code>+1</code> 自增输入，向上送地址给 MAR）<br/>
+    <b>（2）取指阶段数据通路：</b><br/>
+    <code>PC → MAR → MM → MDR → IR</code>（IR 操作码送操作控制器译码，同时 <code>PC + 1 → PC</code>）<br/>
+    <b>（3）LDA X（主存读）数据通路：</b><br/>
+    <code>X(IR地址字段) → MAR → MM → MDR → ALU(直通) → AC</code><br/>
+    <b>（4）ADD Y（主存加）数据通路：</b><br/>
+    <code>Y → MAR → MM → MDR ↘ ALU → AC</code>，同时 <code>AC ↗ ALU</code>（ALU 执行相加并将结果写回 AC，更新状态寄存器）<br/>
+    <b>（5）STA Z（主存写）数据通路：</b><br/>
+    <code>Z → MAR</code>，<code>AC → MDR → MM</code>（操作控制器发出主存写信号，完成 <code>(AC)→Z</code>）`
+  },
+  {
+    id: 24,
+    tag: "学习通作业",
+    ch: "第7章 CPU与流水线",
+    title: "【学习通·处理器设计 #2】🔥 50分大题：单总线 CPU 数据通路与 ADD R₁, (R₂) 微操作序列",
+    stem: `某嵌入式计算系统的单总线 CPU 数据通路架构如图所示（含 IR、移位器、ALU、寄存器组 R₀~R₃/PC、暂存器 LA/LB、MAR、MDR 及主存 M）。指令 <code>ADD R₁, (R₂)</code> 定义为“将 R₁ 中的数据与主存中以 R₂ 内容为地址的存储单元数据相加，结果暂存至指定部件”。
+    <div class="svg-box" style="margin:10px 0;">${SVG_XUE_CPU2}</div>
+    （1）写出<b>取指周期</b>的微操作序列；<br/>
+    （2）写出<b>取数周期</b>（读取 <code>M[R₂]</code>）的微操作序列；<br/>
+    （3）写出<b>加法周期</b>的微操作序列。`,
+    solution: `<b>（1）取指周期微操作序列：</b><br/>
+    <code>(PC) → MAR</code><br/>
+    <code>M(MAR) → MDR</code>（发出主存读命令）<br/>
+    <code>(MDR) → IR</code><br/>
+    <code>OP(IR) → CU</code>（操作码送控制单元译码）<br/>
+    <code>(PC) + 1 → PC</code><br/>
+    <b>（2）取数周期微操作序列（间接寻址读 <code>M[R₂]</code>）：</b><br/>
+    <code>(R₂) → MAR</code>（R₂ 经 LA/ALU 直通/移位器→总线→MAR）<br/>
+    <code>M(MAR) → MDR</code>（发出主存读命令，将主存操作数暂存在 MDR）<br/>
+    <b>（3）加法周期微操作序列：</b><br/>
+    <code>(R₁) → LA</code><br/>
+    <code>(MDR) → LB</code><br/>
+    <code>(LA) + (LB) → MDR</code>（经移位器→总线写回目标部件；注：若题目要求结果写回 R₁，最后一步为 <code>(LA) + (LB) → R₁</code>）`
   }
 ];
 
@@ -948,7 +1294,7 @@ const MCQ_120 = [
   { id: 191, ch: "第4章 主存与芯片扩展", src: "补充·期末小测#7", q: "某一 RAM 芯片，其容量为 512K × 8 位，该芯片引出线的最小数目（不含电源和接地端）应为（ ）。", opts: ["A. 23", "B. 50", "C. 25", "D. 29"], ans: "D", exp: "512K = 2¹⁹ → 19 根地址线 + 8 根数据线 + 1 根片选 CS + 1 根读写 R/W = 29 根（若含电源与地线则为 31 根）。" },
   { id: 192, ch: "第5章 Cache与虚存", src: "补充·期末小测#8", q: "高速缓冲存储器 Cache 一般采取（ ）。", opts: ["A. 顺序存取方式", "B. 随机存取方式", "C. 只读不写方式", "D. 半顺序存取方式"], ans: "B", exp: "Cache 由高速半导体 SRAM 构成，支持按地址/标记高速随机读写存取。" },
   { id: 193, ch: "第5章 Cache与虚存", src: "补充·期末小测#9", q: "设主存容量为 256K 字，Cache 容量为 2K 字，按字编址，则内存地址码位数为（ ）。", opts: ["A. 18", "B. 11", "C. 16", "D. 36"], ans: "A", exp: "主存 256K = 2⁸ × 2¹⁰ = 2¹⁸ 个字，按字编址需 18 位主存地址（11 位是 Cache 的 2K 位数，勿混淆！）。" },
-  { id: 194, ch: "第4章 主存与芯片扩展", src: "补充·期末小测#10", q: "某 SRAM 芯片，其容量为 1K × 8 位，加上电源端和接地端后，该芯片的引出线的最少数目应为（ ）。", opts: ["A. 23", "B. 20", "C. 25", "D. 50"], ans: "A", exp: "1K = 2¹⁰ → 10 根地址线 + 8 根数据线 + 2 根电源地线 + 3 根控制线（片选 CS、读 OE、写 WE 分开）= 23 根。（对比 #57：若题目明确读写共用 1 根 R/W 则是 22 根，看清选项即可！）" },
+  { id: 194, ch: "第4章 主存与芯片扩展", src: "补充·期末小测#10", q: "某 SRAM 芯片，其容量为 1K × 8 位，加上电源端和接地端后，该芯片的引出线的最少数目应为（ ）。", opts: ["A. 23", "B. 20", "C. 25", "D. 50"], ans: "B", exp: "⚠️ 学习通《期末小测#22》系统标准答案为 B（20）：1K = 2¹⁰ → 10 根地址线 + 8 根数据线 + 2 根电源/接地线 = 20 根（该题未计控制线）。若按标准教材计入片选 CS、读 OE、写 WE 3 根控制线则是 23 根（选 A），上机遇学习通原题务必选 20！" },
   { id: 195, ch: "第4章 主存与芯片扩展", src: "补充·期末小测#11", q: "下列几种存储器中，（ ）是易失性存储器。", opts: ["A. EPROM", "B. Cache", "C. CD-ROM", "D. Flash 存储器"], ans: "B", exp: "Cache 由静态半导体 RAM（SRAM）制成，断电后内容丢失，属于易失性存储器；其余三项均掉电不丢。" },
   { id: 196, ch: "第6章 指令与寻址", src: "补充·期末小测#12", q: "设指令中的地址码为 A，变址寄存器为 X，程序计数器为 PC，则变址间址寻址方式（先变址后间址）的操作数有效地址 EA 是（ ）。", opts: ["A. ((PC)+A)", "B. (X)+A", "C. ((X)+A)", "D. (X)+(A)"], ans: "C", exp: "先变址算出中间地址 (X)+A，再间接寻址取该单元内容作为最终有效地址 → EA = ((X)+A)。（对比 #92 先间址后变址为 (X)+(A)）。" },
   { id: 197, ch: "第4章 主存与芯片扩展", src: "补充·期末小测#13", q: "在下列几种存储器中，CPU 不能直接访问的是（ ）。", opts: ["A. 寄存器", "B. Cache", "C. 内存", "D. 硬盘"], ans: "D", exp: "CPU 只能直接访问寄存器、Cache 和内存（主存）；硬盘属于辅存，必须先调入主存才能被 CPU 访问。" },
@@ -1088,7 +1434,22 @@ const MCQ_120 = [
   { id: 327, ch: "第8章 总线与I/O", src: "补充·选择题汇总#173", q: "CPU 响应中断的时间是（ ）", opts: ["A. 中断源提出请求", "B. 取指周期结束", "C. 执行周期结束", "D. 间址周期结束"], ans: "C", exp: "为了保证当前正在执行的指令不被半路腰斩，CPU 在每条指令的**执行周期结束**时才统一采样中断请求信号（若有请求则进入中断周期，否则取下一条指令）。" },
   { id: 328, ch: "第8章 总线与I/O", src: "补充·选择题汇总#216", q: "以下叙述（ ）是错误的", opts: ["A. 一个更高级的中断请求一定可以中断另一个中断处理程序的执行", "B. DMA 和CPU 必须分时使用总线", "C. DMA 的数据传送不需CPU 控制", "D. DMA 中有中断机制"], ans: "A", exp: "中断嵌套不是“级别高就无敌”：如果当前 CPU 处于**关中断状态**，或者该高级中断源被**中断屏蔽字**屏蔽掉了，即使它级别再高也不能打断当前中断服务程序！所以 A 错。" },
   { id: 329, ch: "第8章 总线与I/O", src: "补充·选择题汇总#344", q: "在关中断状态，不可响应的中断是（ ）", opts: ["A. 硬件中断", "B. 软件中断", "C. 可屏蔽中断", "D. 不可屏蔽中断"], ans: "C", exp: "关中断（IF = 0）只挡住普通的**可屏蔽中断（INTR）**；遇到掉电、内存奇偶校验错等生死攸关的不可屏蔽中断（NMI）或内部异常时，CPU 必须立刻响应。" },
-  { id: 330, ch: "第8章 总线与I/O", src: "补充·选择题汇总#383", q: "假设某系统总线在一个总线周期中并行传输4 字节信息，一个总线周期占用2 个时钟周期，总线时钟频率为10MHz，则总线带宽是（ ）", opts: ["A. 10MB/s", "B. 20MB/s", "C. 40MB/s", "D. 80MB/s"], ans: "B", exp: "408 经典总线带宽计算：时钟频率 10MHz，每个总线周期占 2 个时钟周期 → 总线工作频率 = 10MHz / 2 = 5M 次/秒；每次并行传 4B → 带宽 = 5M × 4B = 20MB/s！" }
+  { id: 330, ch: "第8章 总线与I/O", src: "补充·选择题汇总#383", q: "假设某系统总线在一个总线周期中并行传输4 字节信息，一个总线周期占用2 个时钟周期，总线时钟频率为10MHz，则总线带宽是（ ）", opts: ["A. 10MB/s", "B. 20MB/s", "C. 40MB/s", "D. 80MB/s"], ans: "B", exp: "408 经典总线带宽计算：时钟频率 10MHz，每个总线周期占 2 个时钟周期 → 总线工作频率 = 10MHz / 2 = 5M 次/秒；每次并行传 4B → 带宽 = 5M × 4B = 20MB/s！" },
+  { id: 331, ch: "第7章 CPU与流水线", src: "学习通作业·课后练习#2", q: "由于 CPU 内部操作的速度较快，而 CPU 访问一次存储器的时间较长，因此机器周期通常由（ ）来确定。", opts: ["A. 执行周期", "B. 指令周期", "C. 存取周期", "D. 间址周期"], ans: "C", exp: "机器周期（CPU 周期）通常以最慢的基础操作——从主存读取一个指令字/数据字所需的“存取周期”作为基准。" },
+  { id: 332, ch: "第7章 CPU与流水线", src: "学习通作业·课后练习#6", q: "在 CPU 的寄存器中，（ ）对用户是完全透明的。", opts: ["A. 状态寄存器", "B. 通用寄存器", "C. 指令寄存器", "D. 程序计数器"], ans: "C", exp: "“透明”就是程序员看不见也不能用指令直接读写。指令寄存器 IR（以及 MAR、MDR）只供 CPU 硬件内部使用，对用户完全透明；通用寄存器、PC、状态寄存器 PSW 对汇编程序员可见。" },
+  { id: 333, ch: "第5章 Cache与虚存", src: "学习通作业·期末小测#11", q: "在 Cache 的地址映射中，若主存中的数据块只能映射到 Cache 内的固定行位置上，则这种方法称为（ ）。", opts: ["A. 全相联映射", "B. 组相联映射", "C. 直接映射", "D. 混合映射"], ans: "C", exp: "直接映射公式是“Cache 行号 = 主存块号 mod Cache 总行数”，一个主存块在 Cache 里只有唯一固定位置；全相联可放任意行；组相联是“组固定、组内任意行”。" },
+  { id: 334, ch: "第4章 主存与芯片扩展", src: "学习通作业·期末小测#14", q: "下述说法中正确的是（ ）。", opts: ["A. DRAM 是易失性 RAM，而静态 RAM 中的存储信息是不易失的", "B. 半导体 RAM 信息可读可写，且断电后仍能保持记忆", "C. 以上都不正确", "D. 半导体 RAM 是易失性 RAM，而静态 RAM 只有在电源不掉时，所存信息是不易失的"], ans: "D", exp: "只要是 RAM（无论 SRAM 还是 DRAM），断电后信息都会丢失（都是易失性存储器）；区别仅在于不断电时 SRAM 靠双稳态电路自动保持、不需刷新，而 DRAM 需定时刷新。" },
+  { id: 335, ch: "第5章 Cache与虚存", src: "学习通作业·期末小测#16", q: "在多级存储体系中，“Cache-主存”结构的作用是解决（ ）的问题。", opts: ["A. 主存容量不足", "B. 辅存与 CPU 速度不匹配", "C. 主存与辅存速度不匹配", "D. 主存与 CPU 速度不匹配"], ans: "D", exp: "“Cache-主存”解决的是 CPU 太快、主存太慢的“速度不匹配”问题；而“主存-辅存”（虚拟存储）解决的才是主存容量不足与价格贵的问题。" },
+  { id: 336, ch: "第4章 主存与芯片扩展", src: "学习通作业·期末小测#19", q: "下列说法正确的是（ ）。", opts: ["A. EPROM 只能改写一次，因此不能作为随机存储器", "B. EPROM 是可改写的，但不能作为随机存储器", "C. EPROM 是不可改写的，因此不能作为随机存储器", "D. EPROM 是可改写的，因此可以作为随机存储器"], ans: "B", exp: "EPROM（紫外线擦写可编程只读存储器）确实可以多次改写，但它改写前需整片擦除、写入极慢，不能像 RAM 那样随时高速读写任意单元，故不能当作 RAM 使用。" },
+  { id: 337, ch: "第6章 指令与寻址", src: "学习通作业·期末小测#21", q: "寄存器间接寻址方式中，操作数处在哪个部件中（ ）。", opts: ["A. 通用寄存器", "B. 程序计数器", "C. 堆栈", "D. 内存单元"], ans: "D", exp: "区分“寄存器直接”与“寄存器间接”：寄存器直接寻址操作数在通用寄存器里；寄存器间接寻址寄存器里放的是**地址**，真正的**操作数**在内存单元中。" },
+  { id: 338, ch: "第4章 主存与芯片扩展", src: "学习通作业·期末小测#23", q: "有一个 16K × 16 的存储器，由 1K × 8 位的 DRAM 芯片构成，则需要多少片芯片（ ）。", opts: ["A. 16", "B. 32", "C. 64", "D. 128"], ans: "B", exp: "总容量 ÷ 单片容量 = (16K × 16) / (1K × 8) = 16（字扩展）× 2（位扩展）= 32 片！" },
+  { id: 339, ch: "第6章 指令与寻址", src: "学习通作业·期末小测#24", q: "某机主存容量为 4M × 16 位，且存储字长等于指令字长，若该机指令系统可完成 108 种操作，操作码位数固定，且具有 4 种不同的寻址方式，则单操作数指令中直接寻址方式的寻址范围为（ ）。", opts: ["A. 8M", "B. 128", "C. 256K", "D. 4M"], ans: "B", exp: "指令字长 = 存储字长 = 16 位；108 种操作 → 操作码占 ⌈log₂108⌉ = 7 位（6 位只够 64 种）；4 种寻址方式 → 寻址特征占 ⌈log₂4⌉ = 2 位。剩下地址码位数 = 16 − 7 − 2 = 7 位 → 直接寻址范围为 2⁷ = 128 个单元！" },
+  { id: 340, ch: "第2章 数据表示与校验", src: "学习通作业·基础测试#8", q: "在下面数中最小的数为（ ）。", opts: ["A. (2B)₁₆", "B. (52)₈", "C. (101001)₂", "D. (101001)BCD"], ans: "D", exp: "全转十进制秒比：A (2B)₁₆ = 43；B (52)₈ = 42；C (101001)₂ = 41；D (101001)BCD 按 4 位一组拆开是 0010 1001 = 29！BCD 最小！" },
+  { id: 341, ch: "第3章 运算方法与ALU", src: "学习通作业·基础测试#10", q: "CPU 运算方法中，原码乘法描述正确的是（ ）。", opts: ["A. 被乘数用原码表示，乘数取绝对值，然后相乘", "B. 用原码表示操作数，然后直接相乘", "C. 先取操作数绝对值相乘，符号位单独处理", "D. 乘数用原码表示，被乘数取绝对值，然后相乘"], ans: "C", exp: "原码乘法规则：数值部分先取 |x| 与 |y| 做无符号移位相加相乘，积的符号位用两数符号位异或（S = Sₓ ⊕ Sᵧ）单独处理。" },
+  { id: 342, ch: "第3章 运算方法与ALU", src: "学习通作业·基础测试#14", q: "加法器采用并行进位的目的是（ ）。", opts: ["A. 简化加法器设计", "B. 保证加法器可靠性", "C. 提高加法器运算速度", "D. 增强加法器功能"], ans: "C", exp: "串行（行波）进位得等低位逐级传来进位，速度慢；并行（先行）进位 CLA 用硬件公式提前并行算出各级进位，核心目的就是大幅提高加法器运算速度。" },
+  { id: 343, ch: "第3章 运算方法与ALU", src: "学习通作业·基础测试#17", q: "在运算器中不包含下面哪个部件（ ）。", opts: ["A. ALU", "B. 数据总线", "C. 地址寄存器", "D. 状态寄存器"], ans: "C", exp: "运算器包含 ALU、累加器/通用寄存器组、暂存器、状态寄存器（PSW 标志）及内部数据总线；地址寄存器 MAR 用于定位主存地址，不属于运算器核心部件。" },
+  { id: 344, ch: "第3章 运算方法与ALU", src: "学习通作业·基础测试#22", q: "在原码不恢复余数法（又称原码加减交替法）的算法中，（ ）。", opts: ["A. 仅当最后一步不够减时，才恢复一次余数", "B. 整个算法过程中，从不恢复余数", "C. 若为负商，则恢复余数", "D. 每步操作后，若不够减，则需恢复余数"], ans: "A", exp: "原码加减交替法（不恢复余数法）中间不够减时不必恢复余数，只需下一步改做“左移后加除数”；但到**最后一步**若余数仍为负，必须加一次除数恢复成正确的正余数！" },
+  { id: 345, ch: "第2章 数据表示与校验", src: "学习通作业·习题2#5", q: "与 IEEE 754 单精度浮点数 43940000H 对应的十进制数是（ ）。", opts: ["A. 296", "B. 292", "C. 148", "D. 592"], ans: "A", exp: "拆开 4394 0000H = 0 | 10000111 | 0010100 0…₂：符号位 S = 0（正）；阶码 E = 135，真实指数 e = 135 − 127 = 8；尾数加隐含 1 得 1.00101₂。左移 8 位得 100101000₂ = 256 + 32 + 8 = 296！" }
 ];
 
 // ============================================================
