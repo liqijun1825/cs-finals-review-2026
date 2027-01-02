@@ -435,7 +435,8 @@ function toggleZhanMode() {
 function rebuildPracticeList() {
   let list;
   if (pracFilter === "all") list = [...MCQ_120];
-  else if (pracFilter === "supplement") list = MCQ_120.filter(q => q.id > 120);
+  else if (pracFilter === "supplement") list = MCQ_120.filter(q => q.id > 120 && !q.src.startsWith("补充·选择题汇总"));
+  else if (pracFilter === "pdf677") list = MCQ_120.filter(q => q.src.startsWith("补充·选择题汇总"));
   else if (pracFilter === "wrong") list = MCQ_120.filter(q => STATE.mcqWrong[q.id]);
   else if (pracFilter === "unmastered") list = MCQ_120.filter(q => !STATE.mcqOk[q.id]);
   else list = MCQ_120.filter(q => q.ch === pracFilter);
@@ -500,19 +501,28 @@ function renderPractice() {
   }
 
   const q = pracDeck.queue[pracDeck.idx];
-  const st = pracDeck.session[pracDeck.idx] || { done: false, ok: false, sel: "" };
+  const st = pracDeck.session[pracDeck.idx] || { done: false, ok: false, sel: q.type === "multi" ? [] : "" };
   const prevWrong = pracDeck.wrongCnt[String(q.id)] || 0;
   const isRevenge = prevWrong > 0 && !st.done;
+  const isMulti = q.type === "multi";
+  const selArr = Array.isArray(st.sel) ? st.sel : (st.sel ? [st.sel] : []);
 
   const optsHtml = q.opts.map(o => {
     const k = o[0];
     let cls = "opt-btn";
     if (st.done) {
-      if (k === q.ans) cls += " correct";
-      else if (st.sel === k) cls += " wrong";
+      if (isMulti ? q.ans.includes(k) : k === q.ans) cls += " correct";
+      else if (selArr.includes(k)) cls += " wrong";
+    } else if (isMulti && selArr.includes(k)) {
+      cls += " selected";
     }
-    return `<button class="${cls}" onclick="pickPracticeOpt('${k}')">${o}</button>`;
+    const clickFn = isMulti ? `togglePracticeMulti('${k}')` : `pickPracticeOpt('${k}')`;
+    return `<button class="${cls}" onclick="${clickFn}">${o}</button>`;
   }).join("");
+
+  const multiBtn = isMulti
+    ? `<button class="btn primary small" style="margin-top:8px;" onclick="submitPracticeMulti()" ${st.done ? "disabled" : ""}>提交多选</button>`
+    : "";
 
   body.innerHTML = `
     <div class="q-card" style="${isRevenge ? "border-left:4px solid var(--bad);" : ""}">
@@ -520,15 +530,17 @@ function renderPractice() {
         <span class="tag orange">队列 ${pracDeck.idx + 1} / ${pracDeck.queue.length} · 题 #${q.id}</span>
         <span class="tag purple">${q.ch}</span>
         <span class="tag">${q.src}</span>
+        ${isMulti ? '<span class="tag warn">多选题</span>' : ""}
         ${isRevenge ? `<span class="tag bad" style="font-weight:700;">🔁 回炉复仇题（已错 ${prevWrong} 次 · 做对即斩！）</span>` : ""}
         ${STATE.mcqOk[q.id] ? '<span class="tag good">✅ 累计已攻克</span>' : ""}
         ${STATE.mcqWrong[q.id] ? '<span class="tag bad">🔥 错题本</span>' : ""}
       </div>
       <div class="q-stem">${q.q}</div>
       <div class="opts">${optsHtml}</div>
+      ${multiBtn}
       <div class="exp-box ${st.done ? "show" : ""}" style="${st.done ? (st.ok ? "border-left-color:var(--good);background:var(--good-soft);" : "border-left-color:var(--bad);background:var(--bad-soft);") : ""}">
         ${zhanFeedbackBanner(st, zhanOn)}
-        <b>正确答案：${q.ans}</b>${!st.ok ? `（你选 ${st.sel}，已自动收入专属错题本）` : ""}<br/>
+        <b>正确答案：${q.ans}</b>${!st.ok ? `（你选 ${isMulti ? selArr.join("") : st.sel}，已自动收入专属错题本）` : ""}<br/>
         <b>解析：</b>${q.exp}
       </div>
     </div>
@@ -545,6 +557,33 @@ function pickPracticeOpt(k) {
   if (!q) return;
   const ok = k === q.ans;
   if (!zhanRecordAnswer(pracDeck, isZhanOn(), q, ok, k)) return;
+  if (ok) {
+    STATE.mcqOk[q.id] = true;
+    delete STATE.mcqWrong[q.id];
+  } else {
+    STATE.mcqWrong[q.id] = true;
+  }
+  saveStore();
+  renderPractice();
+}
+
+function togglePracticeMulti(k) {
+  const st = pracDeck.session[pracDeck.idx] || { done: false, ok: false, sel: [] };
+  if (st.done) return;
+  const cur = Array.isArray(st.sel) ? st.sel : [];
+  st.sel = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
+  pracDeck.session[pracDeck.idx] = st;
+  renderPractice();
+}
+
+function submitPracticeMulti() {
+  const q = pracDeck.queue[pracDeck.idx];
+  if (!q) return;
+  const st = pracDeck.session[pracDeck.idx] || { done: false, ok: false, sel: [] };
+  if (st.done) return;
+  const selArr = Array.isArray(st.sel) ? [...st.sel].sort() : [];
+  const ok = selArr.join("") === q.ans;
+  zhanRecordAnswer(pracDeck, isZhanOn(), q, ok, selArr);
   if (ok) {
     STATE.mcqOk[q.id] = true;
     delete STATE.mcqWrong[q.id];

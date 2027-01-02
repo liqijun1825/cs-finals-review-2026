@@ -446,6 +446,12 @@ function renderPractice() {
   else renderCalcPanel(body);
 }
 
+function checkFillGroups(userInput, acceptGroups) {
+  const norm = String(userInput || "").trim().toUpperCase().replace(/\s+/g, "");
+  if (!norm) return false;
+  return (acceptGroups || []).every(group => group.some(tok => norm.includes(String(tok).toUpperCase().replace(/\s+/g, ""))));
+}
+
 function setObjFilter(f) {
   objFilter = f;
   let list;
@@ -455,6 +461,8 @@ function setObjFilter(f) {
   else if (f === "wrong") list = [...objWrongSet];
   else if (f === "judge") list = OBJECTIVE_75.filter(x => x.type === "judge");
   else if (f === "single") list = OBJECTIVE_75.filter(x => x.type === "single");
+  else if (f === "multi") list = OBJECTIVE_75.filter(x => x.type === "multi");
+  else if (f === "fill") list = OBJECTIVE_75.filter(x => x.type === "fill");
   else list = OBJECTIVE_75.filter(x => x.ch === f);
   objDeck = createZhanDeck(list);
   renderPractice();
@@ -490,6 +498,8 @@ function renderObjectivePanel(container) {
   const pastCnt = OBJECTIVE_75.filter(x => x.pastExam).length;
   const judgeCnt = OBJECTIVE_75.filter(x => x.type === "judge").length;
   const singleCnt = OBJECTIVE_75.filter(x => x.type === "single").length;
+  const multiCnt = OBJECTIVE_75.filter(x => x.type === "multi").length;
+  const fillCnt = OBJECTIVE_75.filter(x => x.type === "fill").length;
   const chCnt = chName => OBJECTIVE_75.filter(x => x.ch === chName).length;
 
   let cardHtml = `<div class="card">当前筛选暂无题目（如果选了“本轮错题”，说明你目前零失误！🎉）</div>`;
@@ -497,25 +507,47 @@ function renderObjectivePanel(container) {
     cardHtml = zhanVictoryCard(objDeck, "restartObj()", "shuffleObj()", "moveObj(-1)");
   } else if (objDeck.queue.length) {
     const q = objDeck.queue[objDeck.idx];
-    const st = objDeck.session[objDeck.idx] || { done: false, ok: false, sel: "" };
+    const st = objDeck.session[objDeck.idx] || { done: false, ok: false, sel: q.type === "multi" ? [] : "" };
     const prevWrong = objDeck.wrongCnt[String(q.id)] || 0;
     const isRevenge = prevWrong > 0 && !st.done;
 
-    const optHtml = `<div class="opts">${q.opts.map(o => {
-      const k = q.type === "judge" ? o : o[0];
-      let cls = "opt-btn";
-      if (st.done) {
-        if (k === q.ans) cls += " correct";
-        else if (st.sel === k) cls += " wrong";
-      }
-      return `<button class="${cls}" onclick="pickObjSingle('${k}')">${escapeHtml(o)}</button>`;
-    }).join("")}</div>`;
+    let optHtml = "";
+    if (q.type === "fill") {
+      optHtml = `<div class="filter-row">
+        <input type="text" id="obj-fill-in" style="flex:1;min-width:240px;" placeholder="输入各空答案（多空用空格或 / 隔开）" value="${escapeHtml(st.sel || "")}" ${st.done ? "disabled" : ""} onkeydown="if(event.key==='Enter')submitObjFill()" />
+        <button class="btn primary small" onclick="submitObjFill()" ${st.done ? "disabled" : ""}>核对斩题</button>
+        <button class="btn soft small" onclick="revealObjFill()" ${st.done ? "disabled" : ""}>不会，看答案并回炉</button>
+      </div>`;
+    } else if (q.type === "multi") {
+      const selArr = Array.isArray(st.sel) ? st.sel : [];
+      optHtml = `<div class="opts">${q.opts.map(o => {
+        const k = o[0];
+        let cls = "opt-btn";
+        if (st.done) {
+          if (q.ans.includes(k)) cls += " correct";
+          else if (selArr.includes(k)) cls += " wrong";
+        } else if (selArr.includes(k)) cls += " selected";
+        return `<button class="${cls}" onclick="toggleObjMulti('${k}')">${escapeHtml(o)}</button>`;
+      }).join("")}</div><button class="btn primary small" style="margin-top:8px;" onclick="submitObjMulti()" ${st.done ? "disabled" : ""}>提交多选</button>`;
+    } else {
+      optHtml = `<div class="opts">${q.opts.map(o => {
+        const k = q.type === "judge" ? o : o[0];
+        let cls = "opt-btn";
+        if (st.done) {
+          if (k === q.ans) cls += " correct";
+          else if (st.sel === k) cls += " wrong";
+        }
+        return `<button class="${cls}" onclick="pickObjSingle('${k}')">${escapeHtml(o)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    const typeLabel = q.type === "judge" ? "判断题" : q.type === "multi" ? "多选题" : q.type === "fill" ? "填空题" : "单选题";
 
     cardHtml = `<div class="q-card" style="${isRevenge ? "border-left:4px solid var(--bad);" : ""}">
       <div class="q-meta">
         <span class="tag rose">队列 ${objDeck.idx + 1} / ${objDeck.queue.length}（题库 #${q.id}）</span>
         <span class="tag purple">${q.ch}</span>
-        <span class="tag">${q.type === "judge" ? "判断题" : "单选题"}</span>
+        <span class="tag">${typeLabel}</span>
         ${q.pastExam ? '<span class="tag gold">⭐ 上届黄标真题</span>' : (q.review ? '<span class="tag warn">🔥 考后复盘/模拟卷新增</span>' : '')}
         ${isRevenge ? `<span class="tag bad" style="font-weight:700;">🔁 回炉复仇题（已错 ${prevWrong} 次 · 做对即斩！）</span>` : ""}
         ${STATE.objOk?.[q.id] ? '<span class="tag good">✅ 累计已斩</span>' : ""}
@@ -551,6 +583,8 @@ function renderObjectivePanel(container) {
             <option value="pastexam" ${objFilter === "pastexam" ? "selected" : ""}>🔥 仅刷上届黄标真题 (${pastCnt}题)</option>
             <option value="judge" ${objFilter === "judge" ? "selected" : ""}>仅判断题 (${judgeCnt}题)</option>
             <option value="single" ${objFilter === "single" ? "selected" : ""}>仅单选题 (${singleCnt}题)</option>
+            <option value="multi" ${objFilter === "multi" ? "selected" : ""}>仅多选题 (${multiCnt}题)</option>
+            <option value="fill" ${objFilter === "fill" ? "selected" : ""}>仅填空题 (${fillCnt}题)</option>
             <option value="第1章 实体造型" ${objFilter === "第1章 实体造型" ? "selected" : ""}>第1章 实体造型 (${chCnt("第1章 实体造型")})</option>
             <option value="第2章 曲线曲面" ${objFilter === "第2章 曲线曲面" ? "selected" : ""}>第2章 曲线曲面 (${chCnt("第2章 曲线曲面")})</option>
             <option value="第3章 几何变换" ${objFilter === "第3章 几何变换" ? "selected" : ""}>第3章 几何变换 (${chCnt("第3章 几何变换")})</option>
@@ -583,6 +617,53 @@ function pickObjSingle(k) {
   } else {
     objWrongSet.add(q);
   }
+  renderPractice();
+}
+function toggleObjMulti(k) {
+  const st = objDeck.session[objDeck.idx] || { done: false, ok: false, sel: [] };
+  if (st.done) return;
+  const cur = Array.isArray(st.sel) ? st.sel : [];
+  st.sel = cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k];
+  objDeck.session[objDeck.idx] = st;
+  renderPractice();
+}
+function submitObjMulti() {
+  const q = objDeck.queue[objDeck.idx];
+  if (!q) return;
+  const st = objDeck.session[objDeck.idx] || { done: false, ok: false, sel: [] };
+  if (st.done) return;
+  const selArr = Array.isArray(st.sel) ? [...st.sel].sort() : [];
+  const ok = selArr.join("") === q.ans;
+  zhanRecordAnswer(objDeck, isZhanOn(), q, ok, selArr);
+  if (ok) {
+    if (!STATE.objOk) STATE.objOk = {};
+    STATE.objOk[q.id] = true;
+    saveStore();
+  } else {
+    objWrongSet.add(q);
+  }
+  renderPractice();
+}
+function submitObjFill() {
+  const q = objDeck.queue[objDeck.idx];
+  if (!q) return;
+  const val = document.getElementById("obj-fill-in")?.value || "";
+  const ok = checkFillGroups(val, q.acceptGroups || []);
+  if (!zhanRecordAnswer(objDeck, isZhanOn(), q, ok, val)) return;
+  if (ok) {
+    if (!STATE.objOk) STATE.objOk = {};
+    STATE.objOk[q.id] = true;
+    saveStore();
+  } else {
+    objWrongSet.add(q);
+  }
+  renderPractice();
+}
+function revealObjFill() {
+  const q = objDeck.queue[objDeck.idx];
+  if (!q) return;
+  if (!zhanRecordAnswer(objDeck, isZhanOn(), q, false, "")) return;
+  objWrongSet.add(q);
   renderPractice();
 }
 function moveObj(d) {
