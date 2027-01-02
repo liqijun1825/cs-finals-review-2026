@@ -69,7 +69,7 @@ function updateOverallProgress() {
   const chCount = Object.values(STATE.chaptersDone).filter(Boolean).length;
   const probCount = Object.values(STATE.probsDone).filter(Boolean).length;
   const flashCount = Object.values(STATE.flashMaster).filter(Boolean).length;
-  const mcqCount = Object.values(STATE.mcqOk).filter(Boolean).length;
+  const mcqCount = MCQ_120.filter(q => STATE.mcqOk[q.id]).length;
 
   const totalUnits = CHAPTERS.length + BIG_PROBLEMS.length + FLASHCARDS.length + MCQ_120.length;
   const doneUnits = chCount + probCount + flashCount + mcqCount;
@@ -440,6 +440,7 @@ function unpackZhanDeck(snap, allItems, expectedList) {
   const base = snap.baseIds.map(id => map.get(String(id))).filter(Boolean);
   const queue = snap.queueIds.map(id => map.get(String(id))).filter(Boolean);
   if (!base.length || !queue.length) return null;
+  if (base.length !== snap.baseIds.length || queue.length !== snap.queueIds.length) return null;
 
   const slain = new Set((snap.slain || []).map(String).filter(id => map.has(id)));
   const session = {};
